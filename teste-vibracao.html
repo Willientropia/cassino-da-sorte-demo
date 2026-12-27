@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Teste de vibração</title>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px 16px 40px;background:#7a1f4a;color:#fff1d6;font:24px/1.15 'Jersey 10',monospace;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+main{max-width:460px;margin:auto;display:grid;gap:16px}h1{margin:0;font-size:46px;font-weight:400;color:#ffe08a;text-align:center}p{margin:0}
+.t{background:#24121e;border:4px solid #ffd88a;padding:12px;display:grid;gap:10px}.b{position:relative;height:64px;display:grid;place-items:center;background:#c8303c;color:#fff;font-size:32px;box-shadow:inset 0 4px 0 #ffffff40,inset 0 -5px 0 #00000040;overflow:hidden}
+.b.on{filter:brightness(1.35)}.n{color:#c8ffb8;font-size:22px}
+/* o interruptor cobre o botão inteiro, invisível: é o dedo de verdade que toca nele */
+.b>input,.b>label{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;touch-action:manipulation}.fora{position:absolute;left:-999px}
+.ver{display:flex;justify-content:center;padding:8px}.ver input{transform:scale(1.4)}
+</style></head><body><main>
+<h1>TESTE DE VIBRAÇÃO</h1><p>Toque em cada um e veja em quais o celular dá o "tec". Depois me diga os números.</p>
+<div class="t"><p>1. Interruptor do iPhone, à mostra</p><div class="ver"><input type="checkbox" switch aria-label="Teste 1"></div></div>
+<div class="t"><p>2. Botão com o interruptor escondido em cima</p><div class="b" id="b2">TOQUE<input type="checkbox" switch aria-label="Teste 2"></div><p class="n" id="n2">Toques que o jogo recebeu: 0</p></div>
+<div class="t"><p>3. Botão com uma etiqueta ligada ao interruptor</p><div class="b" id="b3">TOQUE<label for="s3"></label></div><p class="n" id="n3">Toques que o jogo recebeu: 0</p><input class="fora" id="s3" type="checkbox" switch tabindex="-1" aria-label="Teste 3"></div>
+<div class="t"><p>4. O jogo pede o "tec" quando você solta o dedo</p><div class="b" id="b4">TOQUE</div></div>
+<div class="t"><p>5. O jogo pede três seguidos</p><div class="b" id="b5">TOQUE</div></div>
+<div class="t"><p>6. O jogo pede sozinho, 1 segundo depois (moeda caindo, bomba)</p><div class="b" id="b6">TOQUE E ESPERE</div></div>
+<div class="t"><p>7. Vibração do Android</p><div class="b" id="b7">TOQUE</div><p class="n" id="n7"></p></div>
+<label class="fora" id="lp"><input id="sp" type="checkbox" switch tabindex="-1" aria-label="Interruptor de teste"></label>
+</main><script>
+const $=i=>document.getElementById(i),tec=()=>$('lp').click(),pisca=b=>{b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120)};
+for(const i of [2,3]){let n=0;$('b'+i).addEventListener('pointerdown',()=>{pisca($('b'+i));$('n'+i).textContent='Toques que o jogo recebeu: '+ ++n})}
+const liga=(i,f)=>$('b'+i).addEventListener('click',()=>{pisca($('b'+i));f()});
+liga(4,tec);liga(5,()=>{tec();setTimeout(tec,110);setTimeout(tec,220)});liga(6,()=>setTimeout(()=>{pisca($('b6'));tec()},1000));
+liga(7,()=>navigator.vibrate?.([30,60,120]));$('n7').textContent=navigator.vibrate?'Este navegador aceita vibração.':'Este navegador não tem vibração. No iPhone é o esperado.';
+</script></body></html>
