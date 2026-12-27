@@ -11,11 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cassino">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#1a0c16">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#7a1f4a">
 <script>window.__DEMO_SITE=true</script>
-<style>html.app,html.app body{height:var(--tela)}html.app #palco{position:absolute;bottom:auto;height:calc(var(--tela) - env(safe-area-inset-top))}</style>
-<script>{const R=document.documentElement,f=()=>{const pe=innerHeight>innerWidth,s=screen.height,app=navigator.standalone===true||/iPhone/.test(navigator.userAgent)&&matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,ok=app&&pe&&s>=innerHeight&&s-innerHeight<90;R.classList.toggle('app',ok);R.style.setProperty('--tela',s+'px');if(ok)scrollTo(0,0)};f();addEventListener('resize',f);addEventListener('pageshow',f)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Jersey+15&family=Pixelify+Sans:wght@700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -31,6 +29,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </style>
 </head>
 <body>
+<style>#barra{display:none}html.app,html.app body{height:var(--tela)}html.app #barra{display:block;position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top),12px);background-color:#7a1f4a;z-index:20}html.app #palco{position:absolute;top:max(env(safe-area-inset-top),12px);bottom:auto;height:calc(var(--tela) - max(env(safe-area-inset-top),12px))}</style>
+<div id="barra" aria-hidden="true"></div>
+<script>{const R=document.documentElement,b=document.getElementById('barra'),cor=document.querySelector('meta[name=theme-color]'),f=()=>{const app=navigator.standalone===true||/iPhone/.test(navigator.userAgent)&&matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;R.classList.toggle('app',app&&innerHeight>innerWidth);const falta=screen.height-innerHeight;R.style.setProperty('--tela',(b.offsetHeight>20&&falta>0&&falta<90?screen.height:innerHeight)+'px');if(R.classList.contains('app'))scrollTo(0,0)},
+/* a faixa e a barra do relógio seguem a cor da mesa */pinta=()=>{const c=document.body.style.background||document.body.style.backgroundColor;if(c&&c!==pinta.c){pinta.c=c;b.style.backgroundColor=c;cor.content=getComputedStyle(b).backgroundColor}};
+f();addEventListener('resize',f);addEventListener('pageshow',f);new MutationObserver(pinta).observe(document.body,{attributes:true,attributeFilter:['style']})}</script>
 <div id="palco"><canvas id="jogo" role="application" aria-label="Cassino da Sorte" tabindex="0"></canvas></div>
 <script>window.__DEMO=true</script>
 <script>/* sons */
