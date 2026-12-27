@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#1a0c16">
 <script>window.__DEMO_SITE=true</script>
 <style>html.app,html.app body{height:var(--tela)}html.app #palco{position:absolute;bottom:auto;height:calc(var(--tela) - env(safe-area-inset-top))}</style>
-<script>{const R=document.documentElement,f=()=>{const pe=innerHeight>innerWidth,s=screen.height,ok=navigator.standalone===true&&pe&&s>=innerHeight&&s-innerHeight<90;R.classList.toggle('app',ok);R.style.setProperty('--tela',s+'px');if(ok)scrollTo(0,0)};f();addEventListener('resize',f);addEventListener('pageshow',f)}</script>
+<script>{const R=document.documentElement,f=()=>{const pe=innerHeight>innerWidth,s=screen.height,app=navigator.standalone===true||/iPhone/.test(navigator.userAgent)&&matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,ok=app&&pe&&s>=innerHeight&&s-innerHeight<90;R.classList.toggle('app',ok);R.style.setProperty('--tela',s+'px');if(ok)scrollTo(0,0)};f();addEventListener('resize',f);addEventListener('pageshow',f)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Jersey+15&family=Pixelify+Sans:wght@700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -4616,7 +4616,7 @@ const JOGO={ocupado:girando,foco:()=>{const[x,y]=canto();return EP?[W/2,OY+200]:
  desenha(t,dt){if(S.auto){S.auto+=dt*5;S.al=Math.min(1,S.auto);if(S.al>=1){S.auto=0;puxou()}}else if(S.pux){/* mola pesada: quanto mais desce, mais resiste; a catraca estala no caminho */const q=S.quer||0,al=q-Math.sin(Math.min(1,q)*Math.PI)*.1;S.al+=(al-S.al)*Math.min(1,dt*(15-9*S.al));const n=Math.floor(S.al*8);if(n>S.dente){S.dente=n;Sons.toca('alavanca_dente',{f:S.al});S.vby+=16+n*5}if(S.al>.93){S.pux=false;S.quer=0;puxou()}}
    else{/* solta: volta com tranco e balança */S.va+=(-S.al*210-S.va*9)*dt;S.al+=S.va*dt;if(S.al<0){S.al*=-.3;if(S.va<-1.5){SOM.baque(Math.min(.7,-S.va*.09));S.vby-=S.va*12}S.va*=-.3}}
    for(let k=0;k<3;k++){const h=dt/3;S.vbx+=(-S.bx*900-S.vbx*13)*h;S.vby+=(-S.by*900-S.vby*13)*h;S.bx+=S.vbx*h;S.by+=S.vby*h}rolos(t,dt);SALDO[0]=EP?W/2:OX+150;SALDO[1]=OY+(EP?46:62);
-  const [x,y]=canto(),e=esc(),f=S.fim?t-S.fim:0,m=S.g?.mult||0,ft=m?festa(S.g):0,fe=S.fim&&m>0&&f<(ft>=3?5:2.4),cx=x+82*e,cy=y+80*e,esc2=S.tenso?.5:fe&&ft>=2?.45:0;S.som=(S.som||0)+(esc2-(S.som||0))*.1;g.fillStyle=`rgba(3,8,10,${S.som})`;g.fillRect(-30,-30,W+60,H+60);
+  const [x,y]=canto(),e=esc(),f=S.fim?t-S.fim:0,m=S.g?.mult||0,ft=m?festa(S.g):0,fe=S.fim&&m>0&&f<(ft>=3?5:2.4),cx=x+82*e,cy=y+80*e,esc2=S.tenso?.5:fe&&ft>=2?.45:0;S.som=(S.som||0)+(esc2-(S.som||0))*.1;if(ENTRADA.veu)ENTRADA.veu(S.som);else{g.fillStyle=`rgba(3,8,10,${S.som})`;g.fillRect(-30,-30,W+60,H+60)};
   if(fe){halo(cx,cy,420,'255,205,100',.28+.1*Math.sin(t*6));if(ft>=2)raios(cx,cy,Math.max(W,H)*.8,'255,205,100',.17*seg(f,0,.3))}if(S.tenso)halo(cx,cy,360,'255,90,90',.2+.14*Math.abs(Math.sin((t-S.tt)*7.5)));
   g.fillStyle='rgba(0,0,0,.36)';g.fillRect(x+12*e+12,y+168*e,142*e,12*e);g.save();{const cx=x+82*e,cy=y+176*e;g.translate(cx+S.bx,cy+Math.min(4,S.by));g.rotate(S.bx*.0022);g.translate(-cx,-cy)}Mesas.maquina(g,x,y,e,{t,rolos:S.rol,vel:S.vel,fita:FITAS,alavanca:S.al,pisca:fe||S.tenso,moedas:fe?Math.min(60,6+f*40|0,S.moe):S.moe,apertado:t-S.aptT<.14?S.apt:-1,linha:!!(fe&&f>.1)});g.restore();
   /* os rolos que pagaram acendem */if(fe){const s=S.g.s;MQ.janelas.forEach(([a,b,w,h],i)=>{if(m!==TABELA.PAR.paga||s[i]===TABELA.PAR.simbolo){g.save();g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,214,90,${.16+.14*Math.sin(t*12)})`;g.fillRect(x+a*e,y+(b+h/2-15)*e,w*e,30*e);g.restore()}})}
@@ -14573,10 +14573,12 @@ function cenaMonta(t,k){const e=ease(k),[x0,vy,z]=vagaDM(0),[x1]=vagaDM(DM.vagas
 /* O celular em pé (540 de largura, 960 ou mais de altura): dinheiro solto no alto e a loja em duas abas. O PC tem as dele em pc.js e pc-duelo.js. */
 /* lugar reservado em pé, com a mesa aberta: os 104 de cima (dinheiro e a linha de baixo dele) e os 56 de baixo (as cartas espiando) */
 const CEL={alto:104,baixo:56};
+/* o canto de baixo do iPhone é curvo: em tela alta os textos sobem isto, e a mesa sobe junto */
+const sobeCel=()=>!DEI&&H>900?24:0;
 const mesaCel=()=>!DEI&&!!aberta&&!!run&&run.e.mesa?.nome===aberta;
 /* as mesas começam uns 62 abaixo do alto delas: a área sobe até o ponto em que isso não encosta na barra da meta */
 function topoCel(){let y=-8;for(;y<90;y+=4){const h=H-CEL.baixo-y,k=Math.min(W/540,h/960);if(y+((h/k-960)/2+62)*k>=CEL.alto+2)break}return y}
-function areaCel(){if(mesaCel()){const y=topoCel();return aberta==='crash'?[0,0,W*K,H*K]:[0,y*K,W*K,(H-CEL.baixo-y)*K]}if(aberta==='pacote'){const w=Math.min(W,560);return[(W-w)/2*K,4*K,w*K,(H-8)*K]}return[0,0,W*K,(aberta==='arvore'?H-110:H)*K]}
+function areaCel(){if(mesaCel()){const y=topoCel();return aberta==='crash'?[0,0,W*K,H*K]:[0,y*K,W*K,(H-CEL.baixo-sobeCel()-y)*K]}if(aberta==='pacote'){const w=Math.min(W,560);return[(W-w)/2*K,4*K,w*K,(H-8)*K]}return[0,0,W*K,(aberta==='arvore'?H-110:H)*K]}
 /* onde está o contador, na medida da mesa: é pra lá que o dinheiro voa */
 const saldoCel=()=>{const[,y,w,h]=areaCel(),k=Math.min(w/540,h/960);return[w/2/k,(40*K-y)/k]};
 function painel(t,dt){const N=regra();if(N)return painelMeta(t,dt,N);/* modo livre: dinheiro e recorde */const e=run.e,s=saldoVivo(dt),r=Math.max(E.perfil.melhorLivre,e.pico);texto(din(s.v),CX(),42,cabe(din(s.v),42,W-150),s.cor,{borda:'#0e0610',k:s.k});g.imageSmoothingEnabled=false;g.drawImage(COROA,CX()-104,76,48,25);letra('RECORDE '+din(r),CX()-46,90,31,'#ffe08a',{al:'left'})}
@@ -14622,7 +14624,7 @@ function cantosMeta(t,dt,V){const ms=S.cena==='mesa',x=ms?24:28,w=ms?186:250,s=s
 /* celular: dinheiro no alto; embaixo dele a barra, que vira o próprio botão quando a meta bate; jogadas e mínima ladeiam as cartas */
 function painelMeta(t,dt,V){const s=saldoVivo(dt),ms=S.cena==='mesa',bat=V.meta.batida;texto(din(s.v),CX(),40,cabe(din(s.v),42,W-150),s.cor,{borda:'#0e0610',k:s.k});const x=18,w=W-36;
  if(!(bat&&botaoChefe(W/2,87,w,40))){barraMeta(t,x,74,w,26,V,s.v);const a='META '+din(V.meta.valor);letra(a,x+8,88,27,'#ffffff',{al:'left'});if(!bat)letra('FALTAM '+din(V.meta.falta),x+w-8,88,27,'#d8ffc8',{al:'right'})}
- if(ms||S.cena==='caminho'){const[r]=nJog(),/* sobe e entra: o canto de baixo do iPhone é curvo */b=H>900?24:0,y=(ms?H-28:H-24)-b,m=14+b*.7;letra(r===1?'ÚLTIMA':r+(ms?' JOGADAS':' JOGADAS HOJE'),m,y,28,r<3?'#ffb8a8':'#fff1d6',{al:'left'});letra('MÍNIMA '+din(V.minima.valor),W-m,y-13,25,'#ffe6a0',{al:'right'});letra('AMANHÃ '+din(V.minima.proxima),W-m,y+11,23,'#ffb8a8',{al:'right'})}
+ if(ms||S.cena==='caminho'){const[r]=nJog(),b=sobeCel(),y=(ms?H-28:H-24)-b,m=14+b*.7;letra(r===1?'ÚLTIMA':r+(ms?' JOGADAS':' JOGADAS HOJE'),m,y,28,r<3?'#ffb8a8':'#fff1d6',{al:'left'});letra('MÍNIMA '+din(V.minima.valor),W-m,y-13,25,'#ffe6a0',{al:'right'});letra('AMANHÃ '+din(V.minima.proxima),W-m,y+11,23,'#ffb8a8',{al:'right'})}
  if(S.moeda){const f=t-S.moeda.t;if(f>2)S.moeda=null;else if(f>=0){const k=back(seg(f,0,.35))*(1-ease(seg(f,1.5,2))),yy=lerp(240,88,ease(seg(f,1.4,2)));halo(CX(),yy,130*k,'90,240,220',.6);moedaE(CX()-24,yy,86*k,f<1?f*13*(1-f):0);if(k>.4)texto('+'+S.moeda.n,CX()+50,yy,32*k,'#c8fff4',{borda:'#0c1a24'})}}}
 /* o botão do chefe é HTML, pra funcionar por cima da mesa aberta. Chamado a cada quadro com o lugar; some sozinho quando ninguém chama */
 const CHB_={el:null,q:-9,k:''};
