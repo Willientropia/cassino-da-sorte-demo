@@ -1150,17 +1150,20 @@ SonsBase.evento=S=>{let quem='leitao',emLuta=false,comeco=-99,hab=[];const T=S.T
 if(typeof AudioContext!=='undefined'||typeof webkitAudioContext!=='undefined'){let S=null,rel=0;
  /* iPhone: som de página obedece à chave do silencioso, a não ser que ela se declare música. Do iOS 16.4 em diante, audioSession; antes disso, um áudio mudo em repetição faz o mesmo papel. No mudo do jogo, devolve o som pros outros aplicativos */
  const NAV=globalThis.navigator||{},IOS=/iP(hone|ad|od)/.test(NAV.userAgent||'')||/Mac/.test(NAV.platform||'')&&NAV.maxTouchPoints>1;let vazio=null;
- const sessao=()=>{const m=!!window.Sons?.mudo;if(NAV.audioSession){try{const q=m?'ambient':'playback';if(NAV.audioSession.type!==q)NAV.audioSession.type=q}catch(e){}return}if(!IOS)return;if(m||document.hidden){vazio?.pause();return}try{if(!vazio){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),s=(o,x)=>[...x].forEach((c,i)=>b[o+i]=c.charCodeAt(0));s(0,'RIFF');v.setUint32(4,36+n,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,n,true);b.fill(128,44);vazio=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));vazio.loop=true;vazio.setAttribute('playsinline','')}if(vazio.paused)vazio.play().catch(()=>{})}catch(e){}};sessao();
- const liga=()=>{sessao();if(!S){try{const C=new(globalThis.AudioContext||webkitAudioContext)({latencyHint:'interactive'});S=SonsBase.cria(C);SonsBase.banda(S);SonsBase.ambiente(S);if(guardado.d)S.dinheiro(...guardado.d);SonsBase.pecas(S);SonsBase.evento(S);S.mudo=!!SONS.mudo;S.volume()}catch(e){console.error(e);return null}rel=setInterval(()=>S.C.state==='running'&&S.pulso(),90)}if(S.C.state!=='running'&&!document.hidden)S.C.resume().catch(()=>{});return S};
+ const sessao=()=>{const m=!!window.Sons?.mudo;if(NAV.audioSession){try{const q=document.hidden?'auto':m?'ambient':'playback';if(NAV.audioSession.type!==q)NAV.audioSession.type=q}catch(e){}return}if(!IOS)return;if(m||document.hidden){vazio?.pause();return}try{if(!vazio){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),s=(o,x)=>[...x].forEach((c,i)=>b[o+i]=c.charCodeAt(0));s(0,'RIFF');v.setUint32(4,36+n,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,n,true);b.fill(128,44);vazio=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));vazio.loop=true;vazio.setAttribute('playsinline','')}if(vazio.paused)vazio.play().catch(()=>{})}catch(e){}};sessao();
+ /* iPhone: depois de sair e voltar, o som velho pode ficar mudo pra sempre, mesmo dizendo que está tocando. Então ele é jogado fora ao sair, e o primeiro toque da volta monta outro. Vez conta as montagens: quem toca a música vê que mudou e começa de novo */
+ let pediu=0,visto=[0,-1];const larga=()=>{if(!S)return;const C=S.C;clearInterval(rel);S=null;pediu=0;visto=[0,-1];try{C.close().catch(()=>{})}catch(e){}};
+ const emperrou=()=>{if(!S)return false;const t=performance.now(),C=S.C;if(C.state!=='running')return pediu>0&&t-pediu>900;pediu=0;if(t-visto[0]<900)return false;const para=visto[1]===C.currentTime;visto=[t,C.currentTime];return para};
+ const liga=()=>{sessao();if(!S){try{const C=new(globalThis.AudioContext||webkitAudioContext)({latencyHint:'interactive'});S=SonsBase.cria(C);SonsBase.banda(S);SonsBase.ambiente(S);if(guardado.d)S.dinheiro(...guardado.d);SonsBase.pecas(S);SonsBase.evento(S);S.mudo=!!SONS.mudo;S.volume();SONS.vez++}catch(e){S=null;console.error(e);return null}rel=setInterval(()=>S.C.state==='running'&&S.pulso(),90)}if(S.C.state!=='running'&&!document.hidden){pediu||=performance.now();S.C.resume().catch(()=>{})}return S};
  const passa=n=>(...a)=>S&&S[n](...a),guardado={};
- const SONS=window.Sons={liga,get S(){return S},toca:passa('toca'),habilidades:Object.keys(SonsBase.HAB),evento(n,d){if(d?.chefe&&!S)guardado.c=d.chefe;const x=liga();return x?.evento(n,d)},luta(c){liga()?.luta(c)},musica(n,o){return n?liga()?.tocaTema(n,o)&&true:S?.paraTema(o)},/* música da mesa: troca os instrumentos sem recomeçar; dinheiro diz o quanto apertar */
+ const SONS=window.Sons={vez:0,liga,get S(){return S},toca:passa('toca'),habilidades:Object.keys(SonsBase.HAB),evento(n,d){if(d?.chefe&&!S)guardado.c=d.chefe;const x=liga();return x?.evento(n,d)},luta(c){liga()?.luta(c)},musica(n,o){return n?liga()?.tocaTema(n,o)&&true:S?.paraTema(o)},/* música da mesa: troca os instrumentos sem recomeçar; dinheiro diz o quanto apertar */
   mesas:SonsBase.MESAS,ambiente(j,o){return liga()?.ambiente(j,o)&&true},dinheiro(saldo,minima){guardado.d=[saldo,minima];S?.dinheiro(saldo,minima)},
   fase:passa('fase'),tensao:passa('tensao'),peca(n,o){return liga()?.peca(n,o)},cala(s=.6){S?.paraTema(s);S?.paraPeca(s)},
   continuo:(n,x)=>S?S.continuo(n,x):{set(){},para(){}},muda(m){SONS.mudo=!!m;if(S){S.mudo=!!m;S.volume()}sessao()},mudo:false,temas:SonsBase.TEMA,efeitos:SonsBase.EFX};
  /* o mesmo molde do SOM de tela.js: troca um pelo outro e as mesas já soam novas */
  const t=(n,a)=>()=>SONS.toca(n,a);SONS.SOM={clique:t('botao'),nao:t('nega'),ficha:t('ficha'),moeda:(i=0)=>SONS.toca('moeda',{quando:i*.05,f:1}),coracao:(f=1)=>SONS.toca('coracao',{f}),desliza:t('desliza'),baque:(f=1)=>SONS.toca('baque',{f}),perde:t('perde'),ganha:n=>SONS.toca(n>=4?'ganha_enorme':n>=3?'ganha_muito':n>=2?'ganha_medio':'ganha_pouco'),reacao:t('reacao'),escudo:t('escudo')};
- for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,()=>liga(),{capture:true,passive:true});
- document.addEventListener('visibilitychange',()=>{if(!S)return;sessao();document.hidden?S.C.suspend():S.C.resume().catch(()=>{})})}
+ for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,()=>{if(emperrou())larga();liga()},{capture:true,passive:true});
+ document.addEventListener('visibilitychange',()=>{sessao();if(!S)return;if(IOS){if(document.hidden)larga();return}document.hidden?S.C.suspend():S.C.resume().catch(()=>{})})}
 }
 
 if(!window.Sons){const s=new Proxy(function(){},{get:(_,k)=>k==='S'||k==='SOM'?undefined:s,apply:()=>s});window.Sons=s}
@@ -2407,7 +2410,7 @@ function voo(v,vx,vy,x0,y0){const f=clamp(v/16,.25,1),RB=RAIO(),h=1/120,G=1750,Z
   giro+=z>1?1:.12;cam.push([x,y,z,giro]);if(!ar&&!vz&&!z&&Math.hypot(vx,vy)<16)break}
  return{cam,toque,h,T:cam.length*h,giro,alt:Math.max(...cam.map(c=>c[2])),f}}
 /* por mais que a mão puxe, a moeda inteira fica na tela */const naMesa=(x,y)=>{const m=TM*ESC()*.5;return[clamp(x,m,W-m)-CX(),clamp(y,m,H-m)-CY()]};
-function lanca(v,dx=0,dy=0){if(S.f!=='livre'&&S.f!=='mao'||S.f==='mao'&&S.k>=TABELA.MAXIMO)return;if(DUELO){if(S.f!=='livre'||agora-S.fim<.35||DUELO.pode&&!DUELO.pode())return;S.lado=DUELO.lado??S.lado;S.k=0;S.sai=DUELO.resultado();avisa({tipo:'peteleco'})}else if(S.f==='livre'){if(agora-S.fim<.35)return;const c=ajusta();if(c>J.saldo||pobre()){SOM.nao();return}S.custo=c;S.k=0;S.sai=sorteiaMoeda(RND);pagar(c,S.sai===S.lado?premioDe(c,1):0);SOM.ficha()}else{S.sai=sorteiaMoeda(RND);J.preso=S.sai===S.lado?premioDe(S.custo,S.k+1):0;salvar()}
+function lanca(v,dx=0,dy=0){if(S.f!=='livre'&&S.f!=='mao'||S.f==='mao'&&S.k>=TABELA.MAXIMO)return;if(DUELO){if(S.f!=='livre'||agora-S.fim<.35||DUELO.pode&&!DUELO.pode())return;S.lado=DUELO.lado??S.lado;S.k=0;S.sai=DUELO.resultado();avisa({tipo:'peteleco'})}else if(S.f==='livre'){if(agora-S.fim<.35)return;const c=ajusta();if(c>J.saldo||pobre()){SOM.nao();return}S.custo=c;S.k=0;S.sai=sorteiaMoeda(RND);/* Moeda viciada, da árvore: vira parte das derrotas em acerto. Só na primeira; arriscar continua justo */if(ENTRADA.moeda&&S.sai!==S.lado&&RND()<ENTRADA.moeda*2)S.sai=S.lado;pagar(c,S.sai===S.lado?premioDe(c,1):0);SOM.ficha()}else{S.sai=sorteiaMoeda(RND);J.preso=S.sai===S.lado?premioDe(S.custo,S.k+1):0;salvar()}
  S.v=voo(Math.abs(v),dx,dy,S.px,S.py);S.f='voa';S.t0=agora;S.T=S.v.T;S.tq=0;S.de=S.face;S.giros=(5+Math.round(S.v.f*5))*2+(S.sai===2?.5:(S.sai!==S.face?1:0));Sons.toca('moeda_lanca');treme=2+S.v.f*3;S.zum=0}
 function pousou(){const [x,y]=[CX()+S.px,CY()+S.py];S.cai=S.bamba=agora;S.face=S.sai===2?S.face:S.sai;Sons.toca('moeda_pousa');S.hist.unshift(S.sai);S.hist.length=Math.min(8,S.hist.length);if(DUELO){const ok=S.sai===S.lado;S.f='duelo';S.fim=agora;treme=ok?9:6;if(ok){chuva(x,y,50,['#ffe88a','#ffffff','#f0b45a'],.9)}avisa({tipo:'lance',acertou:ok,sai:S.sai});return}
  if(S.sai===S.lado){S.k++;S.f='mao';S.parado=agora;const n=Math.min(4,S.k-1);SOM.ganha(Math.min(3,n));treme=[6,9,13,18,24][n];flash=[.14,.2,.3,.45,.6][n];flashCor='255,226,140';chuva(x,y,[34,50,80,120,180][n],['#ffe88a','#ffffff','#f0b45a'],.8+n*.12);if(S.k>=TABELA.MAXIMO)setTimeout(()=>!FIM.signal.aborted&&S.f==='mao'&&pega(),700)}
@@ -4881,26 +4884,27 @@ requestAnimationFrame(quadro);return PORTA};
 (window.MesasRun=window.MesasRun||{}).arvore=(ENTRADA={})=>{const NOME='arvore';
 /* GERADO por arvore/pegar-dados.js a partir de economia/run/cfg.js. Não mude aqui. */
 const NOS=[
+ {"ramo":"Sorte","nome":"Moeda viciada","custo":1,"soma":{"melhorias.moeda":0.1}},
  {"ramo":"Bolso","nome":"Troco no bolso","custo":1,"soma":{"saldoInicial":500}},
- {"ramo":"Sorte","nome":"Trevo 1","custo":1,"soma":{"sorte":1}},
- {"ramo":"Figa","nome":"Corpo fechado 1","custo":1,"soma":{"melhorias.mordida":-0.5,"melhorias.duelo":0.04,"melhorias.banca":0.08}},
+ {"ramo":"Sorte","nome":"Trevo 1","custo":1,"soma":{"premio":0.25}},
+ {"ramo":"Figa","nome":"Corpo fechado 1","custo":1,"soma":{"melhorias.mordida":-0.5,"melhorias.duelo":0.1,"melhorias.banca":0.1}},
  {"ramo":"Coleção","nome":"3ª vaga","custo":2,"soma":{"melhorias.vagas":1}},
- {"ramo":"Figa","nome":"Rede 1","custo":2,"soma":{"rede":0.5}},
+ {"ramo":"Figa","nome":"Rede 1","custo":2,"soma":{"rede":1}},
  {"ramo":"Bolso","nome":"Poupança 1","custo":2,"soma":{"saldoInicial":500}},
- {"ramo":"Coleção","nome":"Reação forte","custo":3,"soma":{"melhorias.comboRetorno":0.05}},
- {"ramo":"Bolso","nome":"Meta camarada","custo":3,"soma":{"descontoMeta":0.1}},
- {"ramo":"Figa","nome":"Corpo fechado 2","custo":3,"depois":"Corpo fechado 1","soma":{"melhorias.mordida":-0.5,"melhorias.duelo":0.04,"melhorias.banca":0.08}},
+ {"ramo":"Coleção","nome":"Reação forte","custo":3,"soma":{"melhorias.comboRetorno":0.25}},
+ {"ramo":"Bolso","nome":"Meta camarada","custo":3,"soma":{"descontoMeta":0.15}},
+ {"ramo":"Figa","nome":"Corpo fechado 2","custo":3,"depois":"Corpo fechado 1","soma":{"melhorias.mordida":-0.5,"melhorias.duelo":0.05,"melhorias.banca":0.1}},
  {"ramo":"Coleção","nome":"4ª vaga","custo":4,"depois":"3ª vaga","soma":{"melhorias.vagas":1}},
- {"ramo":"Sorte","nome":"Trevo 2","custo":4,"depois":"Trevo 1","soma":{"sorte":1}},
- {"ramo":"Bolso","nome":"Ficha extra","custo":4,"soma":{"jogadas":1}},
+ {"ramo":"Sorte","nome":"Trevo 2","custo":4,"depois":"Trevo 1","soma":{"premio":0.25}},
+ {"ramo":"Bolso","nome":"Ficha extra","custo":4,"soma":{"jogadas":3}},
  {"ramo":"Figa","nome":"Revanche","custo":5,"soma":{"melhorias.perdeMenos":0.5}},
- {"ramo":"Figa","nome":"Rede 2","custo":5,"depois":"Rede 1","soma":{"rede":0.5}},
+ {"ramo":"Figa","nome":"Rede 2","custo":5,"depois":"Rede 1","soma":{"rede":1}},
  {"ramo":"Bolso","nome":"Poupança 2","custo":6,"depois":"Poupança 1","soma":{"saldoInicial":1000}},
- {"ramo":"Coleção","nome":"Bom faro","custo":7,"soma":{"melhorias.faro":0.6}},
- {"ramo":"Figa","nome":"Corpo fechado 3","custo":8,"depois":"Corpo fechado 2","soma":{"melhorias.chumboDeSaida":1,"melhorias.duelo":0.04,"melhorias.banca":0.09}},
+ {"ramo":"Coleção","nome":"Bom faro","custo":7,"soma":{"melhorias.faro":1}},
+ {"ramo":"Figa","nome":"Corpo fechado 3","custo":8,"depois":"Corpo fechado 2","soma":{"melhorias.chumboDeSaida":1,"melhorias.duelo":0.05,"melhorias.banca":0.1}},
  {"ramo":"Coleção","nome":"5ª vaga","custo":9,"depois":"4ª vaga","soma":{"melhorias.vagas":1}},
  {"ramo":"Bolso","nome":"Herança","custo":10,"depois":"Poupança 2","soma":{"saldoInicial":3000}},
- {"ramo":"Coleção","nome":"Reação em cadeia","custo":12,"depois":"Reação forte","soma":{"melhorias.acende":0.15,"melhorias.comboRetorno":0.15,"melhorias.comboJogadas":1}}
+ {"ramo":"Coleção","nome":"Reação em cadeia","custo":12,"depois":"Reação forte","soma":{"melhorias.acende":0.15,"melhorias.comboRetorno":0.25,"melhorias.comboJogadas":1}}
 ];
 
 /* Base das páginas jogáveis: tela, som, partículas, botões, entrada e laço. Medidas lógicas: 960x540 deitado, 540x960 em pé. */
@@ -5152,24 +5156,26 @@ const PILAR=(h)=>ps(22,h,b=>{b.p(OU[0],3,0,16,h).p(OU[1],4,0,14,h).p('#8a5a24',6
 const LISTA=ENTRADA.arvore||NOS,PERFIL={moedas:0,nos:[],...ENTRADA.perfil};PERFIL.nos=[...PERFIL.nos];
 /* lugar de cada nó: deitado (960x540) e em pé (540x960) */
 const LUGAR={'Troco no bolso':[352,400,160,738],'Poupança 1':[262,312,150,626],'Poupança 2':[160,340,56,580],'Herança':[66,300,56,466],'Meta camarada':[248,412,56,700],'Ficha extra':[362,288,166,512],
- 'Trevo 1':[392,196,172,392],'Trevo 2':[290,150,66,340],'Trevo 3':[178,140,112,216],
+ 'Trevo 1':[398,100,172,268],'Trevo 2':[290,150,66,340],'Moeda viciada':[392,196,172,392],
  'Corpo fechado 1':[498,206,284,476],'Corpo fechado 2':[548,118,284,346],'Corpo fechado 3':[652,84,284,202],'Rede 1':[616,196,388,404],'Rede 2':[828,142,404,278],'Revanche':[734,92,404,166],
  '3ª vaga':[608,412,380,738],'4ª vaga':[706,312,392,626],'5ª vaga':[806,348,486,700],'Reação forte':[600,312,392,514],'Reação em cadeia':[812,244,486,424],'Bom faro':[712,416,486,566]};
 const RAMO={Bolso:{rgb:'255,196,80',f:['#7a4a10','#c8861a','#f4bc3c','#fff0a0'],de:[404,322,206,646],pe:-1},Sorte:{rgb:'120,230,90',f:['#14521e','#2a8a34','#58c84a','#c8ff90'],de:[438,262,236,540],pe:-1},Figa:{rgb:'255,100,130',f:['#6a1030','#b82850','#f05878','#ffc0c8'],de:[522,268,300,556],pe:1},'Coleção':{rgb:'110,190,255',f:['#1c2a7a','#3a5ac8','#5ca0f8','#c8f0ff'],de:[556,322,334,646],pe:1}};
 /* nó que a Economia criar e ainda não tem lugar escolhido: o ponto livre mais perto do ramo dele */
 for(const n of LISTA)if(!LUGAR[n.nome]&&RAMO[n.ramo]){const [dx,dy,ex,ey]=RAMO[n.ramo].de,us=LISTA.filter(q=>LUGAR[q.nome]).map(q=>LUGAR[q.nome]),acha=(X,Y,x0,x1,y0,y1,i,pe)=>{let m=[1e9,X,Y];for(let y=y0;y<=y1;y+=12)for(let x=x0;x<=x1;x+=12){if((x-X)*pe<0)continue;const l=Math.min(...us.map(u=>Math.hypot(u[i]-x,u[i+1]-y))),d=Math.hypot(x-X,y-Y)+(l<84?(84-l)*40:0)+(Math.hypot(x-X,y-Y)<64?900:0);if(d<m[0])m=[d,x,y]}return m.slice(1)};
  LUGAR[n.nome]=[...acha(dx,dy,60,900,84,420,0,RAMO[n.ramo].pe),...acha(ex,ey,52,490,166,740,2,RAMO[n.ramo].pe)]}
-const FORK=()=>EP?[270,690]:[480,352],BASE=()=>EP?[270,836]:[480,462],pt=v=>[OX+v[EP?2:0],OY+v[EP?3:1]];
+/* em pé, a explicação mora numa placa fixa embaixo: a árvore sobe SOBE pra dar lugar */
+const SOBE=74,PLH=196,FORK=()=>EP?[270,690-SOBE]:[480,352],BASE=()=>EP?[270,836-SOBE]:[480,462],pt=v=>[OX+v[EP?2:0],OY+v[EP?3:1]-(EP?SOBE:0)];
 /* ---------- ícones 13x13 ---------- */
 const novo=f=>ps(15,15,b=>{const m=new Pix.Buf(13,13);f(m);for(let y=0;y<13;y++)for(let x=0;x<13;x++)b.d[(y+1)*15+x+1]=m.d[y*13+x];b.contorno()});
 const IC={saldo:novo(b=>{b.elip(6.5,8,5,4.6,['#7a4a14','#b5772a','#d8a04a','#ffe0a0']);b.p('#b5772a',4,1,5,2).p('#ffe0a0',4,1,2,1).p('#c83a44',4,3,5,1).p('#5a3408',6,6,1,5).p('#5a3408',5,7,3,1).p('#5a3408',5,9,3,1)}),
  figa:novo(b=>{const S=['#8a3c28','#c87048','#f0a878','#ffe0b8'];b.elip(6.5,5,5,4,S,{e:2.8});b.p(S[0],4,2,1,5).p(S[0],9,2,1,5).p(S[3],6,0,2,4).p(S[1],7,1,1,3).p(S[0],2,7,9,1);b.p('#ffd23f',3,9,7,2).p('#fff2c0',3,9,3,1).p('#b5772a',4,11,5,2)}),
  volta:novo(b=>{b.mapa(['...bbbbb....','..bccccccb.w','.bccb..bccww','bccb....bwww','bcb....wwwww','bcb.........','bcb.......bb','bccb.....bcb','.bccb...bccb','..bcccccccb.','...bbbbbbb..'],{b:'#b82850',c:'#ff8aa0',w:'#ffe0a8'},0,1)}),
+ moeda:novo(b=>{b.elip(6.5,6.5,6,6,['#7a4a10','#c8861a','#f4bc3c','#fff0a0']);b.elip(6.5,6.5,4,4,['#c8861a','#e0a030','#ffd860','#fff6c0']);b.p('#7a4a10',6,3,1,7).p('#7a4a10',4,4,4,1).p('#7a4a10',4,6,5,1).p('#7a4a10',5,8,4,1)}),
  cartas:novo(b=>{b.p('#c8d2e6',1,3,7,9).p('#ffffff',1,3,7,1).p('#3a5ac8',2,5,5,6);b.p('#f4ecdc',5,1,7,9).p('#ffffff',5,1,7,1).p('#d8283a',7,3,3,4).p('#ff9a90',7,3,1,2)}),
  vaga:novo(b=>{for(let i=0;i<9;i+=2)b.p('#c8f0ff',2+i,0,1,1).p('#c8f0ff',2+i,12,1,1);for(let i=0;i<13;i+=2)b.p('#c8f0ff',2,i,1,1).p('#c8f0ff',10,i,1,1);b.p('#ffe36a',6,3,1,7).p('#ffe36a',3,6,7,1).p('#fff8c8',6,3,1,3)}),
  ficha:novo(b=>{b.elip(6.5,6.5,6,6,['#8a1428','#c8303c','#f05a5a','#ffb0a8']);[[6,0],[6,11],[0,6],[11,6]].forEach(([x,y])=>b.p('#fff1d0',x,y,x%11?1:2,y%11?1:2).q('#fff1d0',x,y,2,2));b.elip(6.5,6.5,3,3,['#fff1d0','#fff1d0','#ffffff','#ffffff']);b.p('#c8303c',6,5,1,3)}),
  faro:novo(b=>{b.elip(5,5,4.6,4.6,['#6a4210','#b5772a','#f0b45a','#fff0b8']);b.elip(5,5,3,3,['#2a5a9a','#4a9ae0','#a8e0ff','#ffffff']);b.p('#b5772a',8,8,2,2).p('#8a5418',10,10,2,2).p('#f0b45a',8,8,1,1);b.p('#fff',5,3,1,5).p('#fff',3,5,5,1)})};
-const EF={saldoInicial:['saldo',v=>'+$'+v.toLocaleString('pt-BR')],sorte:['sorte',v=>'+'+v],'melhorias.duelo':['figa',v=>'+'+Math.round(v*100)+'%'],'melhorias.perdeMenos':['volta',v=>'-'+Math.round(v*100)+'%'],rede:['escudo',v=>'+'+Math.round(v*100)+'%'],'melhorias.vagas':['vaga',v=>'+'+v],descontoMeta:['aluguel',v=>'-'+Math.round(v*100)+'%'],'melhorias.comboRetorno':['combo',v=>'+'+Math.round(v*100)+'%'],jogadas:['ficha',v=>'+'+v],'melhorias.faro':['faro',v=>'+'+Math.round(v*100)+'%']};
+const EF={saldoInicial:['saldo',v=>'+$'+v.toLocaleString('pt-BR')],premio:['sorte',v=>'+'+Math.round(v*100)+'%'],'melhorias.moeda':['moeda',v=>'+'+Math.round(v*100)+'%'],sorte:['sorte',v=>'+'+v],'melhorias.duelo':['figa',v=>'+'+Math.round(v*100)+'%'],'melhorias.perdeMenos':['volta',v=>'-'+Math.round(v*100)+'%'],rede:['escudo',v=>'+'+Math.round(v*100)+'%'],'melhorias.vagas':['vaga',v=>'+'+v],descontoMeta:['aluguel',v=>'-'+Math.round(v*100)+'%'],'melhorias.comboRetorno':['combo',v=>'+'+Math.round(v*100)+'%'],jogadas:['ficha',v=>'+'+v],'melhorias.faro':['faro',v=>'+'+Math.round(v*100)+'%']};
 const T=LISTA.filter(n=>LUGAR[n.nome]&&RAMO[n.ramo]).map((n,i)=>{const k=Object.keys(n.soma).find(q=>q==='melhorias.comboRetorno')||Object.keys(n.soma).find(q=>EF[q]),[ic,f]=EF[k]||['faro',()=>''];return{...n,i,ic:IC[ic]||Efeito.TIPOS[ic]?.img,txt:f(n.soma[k]),R:RAMO[n.ramo],nasce:-99,abre:-99,v:0,carga:0,nega:-9}}),ACHA=Object.fromEntries(T.map(n=>[n.nome,n]));
 const tem=n=>PERFIL.nos.includes(n.nome),livre=n=>!n.depois||PERFIL.nos.includes(n.depois),pode=n=>!tem(n)&&livre(n)&&PERFIL.moedas>=n.custo;
 /* só aparece o que está ao alcance: em cada galho, a mais barata que já dá pra comprar; depois da primeira compra nele, as duas mais baratas */
@@ -5209,32 +5215,55 @@ const ORBE=Object.fromEntries(Object.entries(RAMO).map(([r,{f}])=>[r,ps(33,33,b=
  POBRE=ps(33,33,b=>{b.elip(16.5,16.5,14,14,['#2a2030','#443448','#5e4a5e','#7e667a']);b.elip(16.5,16.5,11.8,11.8,['#120a1c','#1a1026','#201430','#2a1c3e']);b.contorno()}),
  BOTAO=ps(23,27,b=>{b.elip(11.5,15,8,9.4,['#2a2030','#443448','#5e4a5e','#7e667a']);b.p('#2a2030',11,7,1,15).p('#2a2030',7,12,1,9).p('#2a2030',15,12,1,9);b.elip(11.5,6,4,3,['#1c3420','#2a4a2c','#3a5e3a','#4e7a4c']);b.contorno()});
 const escr=(s,x,y,tam,cor,al='center')=>{g.font=`${tam}px ${NUM}`;g.textAlign=al;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#140a18';g.strokeText(s,x,y);g.fillStyle=cor;g.fillText(s,x,y)};
-function no(n,t){const [x,y]=n.p=pt(LUGAR[n.nome]),meu=tem(n),ab=livre(n),po=pode(n),hv=Math.hypot(M.x-x,M.y-y)<32&&!M.toque,seg_=S.seg===n;n.v+=(((hv||seg_)&&!meu?1:0)-n.v)*.2;if(hv&&po)M.mao=true;const ng=t-n.nega<.35?Math.sin(t*70)*4:0,X=x+ng+(n.carga>0?R(-1,1)*n.carga*3:0),bal=Math.sin(t*1.4+n.i)*1.5;
- g.save();g.translate(X,y+bal);
+function no(n,t){const [x,y]=n.p=pt(LUGAR[n.nome]),meu=tem(n),ab=livre(n),po=pode(n),Z=EP?1.24:1,hv=Math.hypot(M.x-x,M.y-y)<32&&!M.toque,seg_=S.seg===n;n.v+=(((hv||seg_)&&!meu?1:0)-n.v)*.2;if(hv&&po)M.mao=true;const ng=t-n.nega<.35?Math.sin(t*70)*4:0,X=x+ng+(n.carga>0?R(-1,1)*n.carga*3:0),bal=Math.sin(t*1.4+n.i)*1.5;
+ g.save();g.translate(X,y+bal);g.scale(Z,Z);if(EP&&S.foco===n){g.strokeStyle='#ffffff';g.lineWidth=3;g.beginPath();g.arc(0,0,36+Math.sin(t*5)*1.5,0,TAU);g.stroke()}
  if(meu){const f=t-n.nasce,k=f<.5?1+Math.sin(Math.min(1,f/.5)*Math.PI)*.45:1;halo(0,0,52+Math.sin(t*2+n.i)*4,n.R.rgb,.42+(S.cheia>0?.16:0));g.scale(k,k);g.drawImage(ORBE[n.ramo],-33,-33,66,66);g.drawImage(n.ic,-15,-15,30,30)}
  else if(!ab){g.globalAlpha=.9;g.drawImage(BOTAO,-23,-29,46,54);g.globalAlpha=.42;g.drawImage(n.ic,-11,-8,22,22)}
  else{const a=back(seg(t-n.abre,0,.45)),k=(1+n.v*.08+n.carga*.16)*(n.abre>0?Math.max(.2,a):1);if(po)halo(0,0,46+Math.sin(t*3+n.i)*6,'255,214,120',.34+n.v*.3);g.scale(k,k);g.drawImage(po?VAZIO:POBRE,-33,-33,66,66);if(!po)g.globalAlpha=.6;g.drawImage(n.ic,-15,-15,30,30);g.globalAlpha=1;
   if(n.carga>0){g.strokeStyle='#fff6c8';g.lineWidth=6;g.beginPath();g.arc(0,0,33,-Math.PI/2,-Math.PI/2+TAU*n.carga);g.stroke();halo(0,0,60*n.carga+20,n.R.rgb,.7*n.carga)}}
  g.restore();const yy=y+bal;
- const A=EP?13:11;if(meu)escr(n.txt,x,yy+43,A,n.R.f[3]);else{escr(n.txt,x+ng,yy+42,A,po?'#fff1d0':ab?'#a890a8':'#7a687e');const s=''+n.custo;g.globalAlpha=po?1:.62;g.drawImage(MOEDA_E,Math.round(x+ng-s.length*A*.5-14),Math.round(yy+50),20,20);g.globalAlpha=1;escr(s,x+ng+8,yy+61,A,po?'#a8fff0':'#8a8aa0')}}
+if(EP){/* em pé: só o preço, grande, ou o que ela já dá; o resto está na placa */if(meu)escr(n.txt,x,yy+54,18,n.R.f[3]);else{const s=''+n.custo;g.globalAlpha=po?1:.7;g.drawImage(MOEDA_E,Math.round(x+ng-s.length*10-16),Math.round(yy+42),26,26);g.globalAlpha=1;escr(s,x+ng+12,yy+56,20,po?'#a8fff0':'#a8a0b8')}return}
+ const A=13;if(meu)escr(n.txt,x,yy+43,A,n.R.f[3]);else{escr(n.txt,x+ng,yy+42,A,po?'#fff1d0':ab?'#a890a8':'#7a687e');const s=''+n.custo;g.globalAlpha=po?1:.62;g.drawImage(MOEDA_E,Math.round(x+ng-s.length*A*.5-14),Math.round(yy+50),20,20);g.globalAlpha=1;escr(s,x+ng+8,yy+61,A,po?'#a8fff0':'#8a8aa0')}}
 /* ---------- compra: segurar o nó ---------- */
 const topo=()=>[W/2,EP?OY+52:OY+30];
-function compra(n){const t=agora;if(ENTRADA.ao&&avisa({tipo:'compra',no:n.nome,custo:n.custo,moedas:PERFIL.moedas-n.custo})===false){n.nega=t;SOM.nao();return}const antes=new Set(T.filter(existe));PERFIL.moedas-=n.custo;PERFIL.nos.push(n.nome);n.nasce=t;n.carga=0;S.seg=null;const [x,y]=n.p,m=PERFIL.nos.length,cores=[n.R.f[2],n.R.f[3],'#ffffff'];
+function compra(n){const t=agora;if(ENTRADA.ao&&avisa({tipo:'compra',no:n.nome,custo:n.custo,moedas:PERFIL.moedas-n.custo})===false){n.nega=t;SOM.nao();return}const antes=new Set(T.filter(existe));PERFIL.moedas-=n.custo;PERFIL.nos.push(n.nome);n.nasce=t;n.carga=0;S.seg=null;S.foco=n;S.dedo=null;const [x,y]=n.p,m=PERFIL.nos.length,cores=[n.R.f[2],n.R.f[3],'#ffffff'];
  chuva(x,y,90,cores,1.15);treme=11;flash=.22;flashCor=n.R.rgb;S.onda={x,y,t,rgb:n.R.rgb};Sons.toca('arvore');
  for(const q of T)if(existe(q)&&!antes.has(q)){q.abre=t+.7;setTimeout(()=>{if(FIM.signal.aborted)return;const [a,c]=pt(LUGAR[q.nome]);chuva(a,c,24,['#ffe08a','#ffffff'],.5);Sons.toca('gema',{f:3})},700)}
  if(m===T.length)setTimeout(()=>{if(FIM.signal.aborted)return;S.cheia=agora;SOM.ganha(4);flash=.7;flashCor='255,236,170';treme=18;T.forEach((q,i)=>setTimeout(()=>chuva(...q.p,26,[q.R.f[2],q.R.f[3],'#fff'],.8),i*55))},900)}
 /* o que cada melhoria faz, em palavras */
-const pc_=v=>Math.round(Math.abs(v)*1000)/10+'%',FAZ={saldoInicial:v=>`Você começa a próxima run com $${v.toLocaleString('pt-BR')} a mais.`,sorte:v=>'Os prêmios de todas as mesas pagam um pouco mais.','melhorias.duelo':v=>`Mais ${pc_(v)} de chance contra os chefes.`,'melhorias.banca':v=>`Mais ${pc_(v)} contra A Banca.`,'melhorias.chumboDeSaida':()=>'Você começa protegido da bomba do Tonho.','melhorias.mordida':v=>`A bomba do Tonho leva ${pc_(v)} a menos.`,'melhorias.perdeMenos':v=>`Perder um duelo custa ${pc_(v)} a menos.`,rede:v=>`A primeira derrota de cada noite devolve mais ${pc_(v)} da aposta mínima.`,'melhorias.vagas':v=>`Você usa ${v===1?'mais uma carta':'mais '+v+' cartas'} ao mesmo tempo.`,descontoMeta:v=>`A meta de cada mesa fica ${pc_(v)} menor.`,jogadas:v=>`Mais ${v} jogada em cada noite.`,'melhorias.faro':()=>'Cartas raras aparecem mais vezes.','melhorias.acende':v=>`O combo tem mais ${pc_(v)} de chance de acender.`,'melhorias.comboRetorno':v=>`Com o combo aceso, os prêmios pagam mais ${pc_(v)}.`,'melhorias.comboJogadas':v=>`O combo dura mais ${v} jogada.`};
-const explica=n=>Object.keys(FAZ).filter(k=>n.soma[k]).map(k=>FAZ[k](n.soma[k])).join(' ');
+const pc_=v=>Math.round(Math.abs(v)*1000)/10+'%',FAZ={saldoInicial:v=>`Você começa a próxima run com $${v.toLocaleString('pt-BR')} a mais.`,premio:v=>`Todo prêmio paga ${pc_(v)} a mais, em todas as mesas.`,'melhorias.moeda':v=>`Mais ${pc_(v)} de chance de ganhar no cara ou coroa.`,sorte:v=>'Os prêmios de todas as mesas pagam um pouco mais.','melhorias.duelo':v=>`Mais ${pc_(v)} de chance contra os chefes.`,'melhorias.banca':v=>`Mais ${pc_(v)} contra A Banca.`,'melhorias.chumboDeSaida':()=>'Você começa protegido da bomba do Tonho.','melhorias.mordida':v=>`A bomba do Tonho leva ${pc_(v)} a menos.`,'melhorias.perdeMenos':v=>`Perder um duelo custa ${pc_(v)} a menos.`,rede:v=>`A primeira derrota de cada noite devolve mais ${pc_(v)} da aposta mínima.`,'melhorias.vagas':v=>`Você usa ${v===1?'mais uma carta':'mais '+v+' cartas'} ao mesmo tempo.`,descontoMeta:v=>`A meta de cada mesa fica ${pc_(v)} menor.`,jogadas:v=>`Mais ${v} jogada em cada noite.`,'melhorias.faro':()=>'Cartas raras aparecem mais vezes.','melhorias.acende':v=>`O combo tem mais ${pc_(v)} de chance de acender.`,'melhorias.comboRetorno':v=>`Com o combo aceso, os prêmios pagam mais ${pc_(v)}.`,'melhorias.comboJogadas':v=>`O combo dura mais ${v} jogada.`};
+const explica=n=>n.nome==='Trevo 2'?'Todo prêmio paga mais 25%. Com o Trevo 1, são 50% a mais.':Object.keys(FAZ).filter(k=>n.soma[k]).map(k=>FAZ[k](n.soma[k])).join(' ');
 const LT='"Jersey 10","Pixelify Sans",monospace',quebra=(s,w)=>{const l=[];let a='';for(const p of s.split(' ')){const b=a?a+' '+p:p;if(a&&g.measureText(b).width>w){l.push(a);a=p}else a=b}l.push(a);return l};
 function placaNo(n,t){const [x,y]=n.p,w=EP?330:300,T=EP?27:23;g.font=`400 ${T}px ${LT}`;const l=quebra(explica(n),w-32),po=pode(n),meu=tem(n),falta=n.custo-PERFIL.moedas,pe=meu?'COMPRADA':po?(M.toque||EP?'SEGURE PRA COMPRAR':'SEGURE O CLIQUE PRA COMPRAR'):falta===1?'FALTA 1 MOEDA':'FALTAM '+falta+' MOEDAS',h=64+l.length*T*.9+32,cima=y-52-h>OY+(EP?84:8),X=clamp(x-w/2,8,W-w-8),Y=clamp(cima?y-46-h:y+76,8,H-h-8);
  g.fillStyle='rgba(10,2,14,.45)';g.fillRect(X+3,Y+8,w,h);g.fillStyle='#1a0c16';g.fillRect(X-4,Y,w+8,h);g.fillRect(X,Y-4,w,h+8);g.fillStyle=po?'#ffd88a':meu?n.R.f[2]:'#8a7a90';g.fillRect(X,Y,w,h);g.fillStyle='#24121e';g.fillRect(X+3,Y+3,w-6,h-6);
  const wr=(s,a,b,tam,c)=>{g.font=`400 ${tam}px ${LT}`;g.textAlign='left';g.textBaseline='middle';g.fillStyle=c;g.fillText(s,a,b)};wr(n.nome.toUpperCase(),X+16,Y+25,EP?33:29,n.R.f[3]);if(!meu){moedaE(X+w-46,Y+24,22);wr(''+n.custo,X+w-32,Y+25,EP?30:27,po?'#a8fff0':'#ffb0a0')}l.forEach((s,i)=>wr(s,X+16,Y+56+i*T*.9,T,'#fff1d6'));wr(pe,X+16,Y+h-20,EP?25:22,meu?'#9af08a':po?'#ffe36a':'#ffb0a0')}
+/* em pé: a placa de baixo, sempre lá. Letra grande e o botão de segurar */
+const caixa=(X,Y,w,h,c)=>{g.fillStyle='rgba(10,2,14,.45)';g.fillRect(X+3,Y+8,w,h);g.fillStyle='#1a0c16';g.fillRect(X-4,Y,w+8,h);g.fillRect(X,Y-4,w,h+8);g.fillStyle=c;g.fillRect(X,Y,w,h);g.fillStyle='#24121e';g.fillRect(X+4,Y+4,w-8,h-8)},
+ dizer=(s,a,b,tam,c,al='left')=>{g.font=`400 ${tam}px ${LT}`;g.textAlign=al;g.textBaseline='middle';g.fillStyle=c;g.fillText(s,a,b)};
+const barato=()=>{const l=T.filter(q=>existe(q)&&!tem(q)).sort((a,b)=>a.custo-b.custo);return l.find(pode)||l[0]||null};
+const PL=()=>[Math.max(10,W/2-280),H-PLH-10,Math.min(W-20,560),PLH],BTP=()=>{const[X,Y,w,h]=PL();return[X+14,Y+h-66,w-28,52]};
+function placaPe(t){const n=S.foco||(S.foco=barato());if(!n)return;const[X,Y,w,h]=PL(),po=pode(n),meu=tem(n),falta=n.custo-PERFIL.moedas;caixa(X,Y,w,h,po?'#ffd88a':meu?n.R.f[2]:'#8a7a90');dizer(n.nome.toUpperCase(),X+20,Y+30,42,n.R.f[3]);if(!meu){moedaE(X+w-62,Y+28,28);dizer(''+n.custo,X+w-42,Y+30,36,po?'#a8fff0':'#ffb0a0')}
+ let T_=40,l;for(;;T_--){g.font=`400 ${T_}px ${LT}`;l=quebra(explica(n),w-40);if(l.length<3||T_<25)break}l.slice(0,3).forEach((s,i)=>dizer(s,X+20,Y+(l.length>2?58:66)+i*T_*(l.length>2?.82:.9),l.length>2?Math.min(T_,27):T_,'#fff1d6'));
+ const[a,b,c,d]=BTP();if(po){g.fillStyle='#6a3a08';g.fillRect(a,b,c,d);g.fillStyle='#f0b040';g.fillRect(a,b,c,d-6);if(n.carga>0){g.fillStyle='#8af07a';g.fillRect(a,b,c*Math.min(1,n.carga),d-6)}dizer(n.carga>0?'SEGURE...':'SEGURE AQUI PRA COMPRAR',X+w/2,b+d/2-3,36,'#3a1a08','center')}else dizer(meu?'COMPRADA, VALE PRA SEMPRE':falta===1?'FALTA 1 MOEDA':'FALTAM '+falta+' MOEDAS',X+w/2,b+d/2,34,meu?'#9af08a':'#ffb0a0','center')}
+/* na primeira vez: o que é a árvore, segurar pra comprar, e pronto. A pessoa compra de verdade no passo do meio */
+const TU={p:ENTRADA.tutorial?0:-1,t:-1,b:null};
+const fimTu=()=>{TU.p=-1;S.parado=agora;avisa({tipo:'tutorial'})};
+function segueTu(){TU.t=agora;TU.b=null;SOM.clique();if(TU.p===0){TU.p=T.some(q=>existe(q)&&pode(q))?1:2;if(TU.p===1)S.foco=T.filter(q=>existe(q)&&pode(q)).sort((a,b)=>a.custo-b.custo)[0]}else fimTu()}
+function tutorial(t){if(TU.p<0)return;if(TU.t<0)TU.t=t;const e=t-TU.t,n=S.foco,w=EP?Math.min(W-24,500):470,ls=[['VOCÊ VOLTA MAIS FORTE','Perder faz parte. Cada run rende moedas, e aqui elas viram melhorias que valem pra sempre.','CONTINUAR'],['SEGURE PRA COMPRAR',EP?'Um toque só mostra o que ela faz. Pra comprar, segure o dedo no botão até encher.':'Passe o mouse pra ver o que ela faz. Pra comprar, segure o clique em cima dela até encher.',''],['É ASSIM QUE SE CRESCE','Quando não der pra comprar mais nada, comece de novo. O que você comprou já vale.','ENTENDI']][TU.p];
+ if(TU.p===1&&n&&!tem(n)&&!pode(n))return fimTu();
+ const Tm=EP?33:27;g.font=`400 ${Tm}px ${LT}`;const l=quebra(ls[1],w-44),h=66+l.length*Tm*.92+(ls[2]?74:16);let X=W/2-w/2,Y=H/2-h/2;
+ /* escurece menos o que interessa */g.fillStyle='rgba(10,2,14,.72)';let z=null;if(TU.p===1&&n?.p){if(EP){const[a,b,c,d]=PL();z=[a-8,b-8,c+16,d+18];Y=b-h-70}else{z=[n.p[0]-50,n.p[1]-50,100,130];X=n.p[0]>W/2?n.p[0]-w-70:n.p[0]+70;X=clamp(X,8,W-w-8);Y=clamp(n.p[1]-h/2,70,H-h-12)}}
+ if(z){const[a,b,c,d]=z;g.fillRect(-20,-20,W+40,b+20);g.fillRect(-20,b+d,W+40,H);g.fillRect(-20,b,a+20,d);g.fillRect(a+c,b,W,d);g.strokeStyle='#ffe08a';g.lineWidth=5;g.globalAlpha=.6+.4*Math.sin(t*6);g.strokeRect(a,b,c,d);g.globalAlpha=1}else g.fillRect(-20,-20,W+40,H+40);
+ caixa(X,Y,w,h,'#ffe08a');dizer(ls[0],X+w/2,Y+34,EP?40:36,'#ffe08a','center');l.forEach((s,i)=>dizer(s,X+w/2,Y+74+i*Tm*.92,Tm,'#fff1d6','center'));
+ if(ls[2]&&e>.3){const c=260,d=54,a=X+w/2-c/2,b=Y+h-70;g.fillStyle='#6a3a08';g.fillRect(a,b,c,d);g.fillStyle='#f0b040';g.fillRect(a,b,c,d-6);dizer(ls[2],X+w/2,b+d/2-3,38,'#3a1a08','center');TU.b=[a-8,b-8,c+16,d+16];if(M.x>a&&M.x<a+c&&M.y>b&&M.y<b+d)M.mao=true}
+ if(TU.p===1&&n?.p&&!S.seg){const q=(t*.8)%1.6,ap=q>.35&&q<1.25,[a,b,c,d]=EP?BTP():[n.p[0]-20,n.p[1]-20,40,40];mao(a+c*(EP?.82:.5)+6,b+d/2+6,1,ap)}}
 const JOGO={ocupado:()=>false,fundo(){},cursor:()=>null,acao(){},tecla(){},
- baixa(){const n=T.find(q=>q.p&&existe(q)&&Math.hypot(M.x-q.p[0],M.y-q.p[1])<36);S.parado=agora;S.foco=n||null;if(!n||tem(n))return;if(!pode(n)){n.nega=agora;SOM.nao();if(livre(n))S.pulo=agora;return}S.seg=n;S.som=0},
+ baixa(){if(TU.p===0||TU.p===2){const b=TU.b;if(b&&M.x>b[0]&&M.x<b[0]+b[2]&&M.y>b[1]&&M.y<b[1]+b[3])segueTu();return}
+  /* em pé, a placa inteira é dela: segurar o botão compra, o resto não faz nada */if(EP){const[X,Y,w,h]=PL();if(M.x>X&&M.x<X+w&&M.y>Y&&M.y<Y+h){const[a,b,c,d]=BTP(),q=S.foco;S.parado=agora;if(q&&!tem(q)&&M.x>a&&M.x<a+c&&M.y>b-6&&M.y<b+d+6){if(pode(q)){S.seg=q;S.dedo=[M.x,M.y];S.som=0}else{q.nega=agora;SOM.nao()}}return}}
+  const n=T.find(q=>q.p&&existe(q)&&Math.hypot(M.x-q.p[0],M.y-q.p[1])<36);S.parado=agora;S.dedo=null;if(TU.p===1&&n!==S.foco)return;if(n||!EP)S.foco=n||null;if(!n||tem(n))return;if(!pode(n)){n.nega=agora;SOM.nao();if(livre(n))S.pulo=agora;return}S.seg=n;S.som=0},
  solta(){if(S.seg){if(S.seg.carga<1)S.dica=agora;S.seg=null}},
  desenha(t,dt){madeira();fundo();const [bx,by]=BASE(),X=OX+bx,Y=OY+by,ch=S.cheia>0?seg(t,S.cheia,S.cheia+1.2):0,n=PERFIL.nos.length/T.length;
-  if(S.seg){const q=S.seg;if(!M.b||Math.hypot(M.x-q.p[0],M.y-q.p[1])>60)S.seg=null;else{q.carga+=dt/.62;S.som-=dt;if(S.som<=0){S.som=.07;Sons.toca('arvore_carga',{f:q.carga})}if(Math.random()<dt*26){const [a,b]=topo();S.voa.push({t,x:a+R(-30,30),y:b,n:q})}if(q.carga>=1)compra(q)}}
+  if(S.seg){const q=S.seg;const D=S.dedo||q.p;if(!M.b||Math.hypot(M.x-D[0],M.y-D[1])>(S.dedo?110:60))S.seg=null;else{q.carga+=dt/.62;S.som-=dt;if(S.som<=0){S.som=.07;Sons.toca('arvore_carga',{f:q.carga})}if(Math.random()<dt*26){const [a,b]=topo();S.voa.push({t,x:a+R(-30,30),y:b,n:q})}if(q.carga>=1){compra(q);if(TU.p===1&&tem(q)){TU.p=2;TU.t=agora+1.3;TU.b=null}}}}
   for(const q of T)if(q!==S.seg&&q.carga>0)q.carga=Math.max(0,q.carga-dt*4);
   /* luar e brilho da copa */halo(X,OY+(EP?420:220),EP?420:430,'150,130,255',.10);if(n)halo(X,OY+(EP?440:240),EP?380:460,'255,214,140',.12*n+.2*ch);if(ch)raios(X,OY+(EP?430:240),EP?620:560,'255,226,150',.09*ch,18);
   g.fillStyle='rgba(6,2,12,.5)';g.beginPath();g.ellipse(X+8,Y+62,112,18,0,0,TAU);g.fill();bota(VASO,X-104,Y-22);
@@ -5246,12 +5275,12 @@ const JOGO={ocupado:()=>false,fundo(){},cursor:()=>null,acao(){},tecla(){},
   if(S.onda&&t-S.onda.t<.7){const q=(t-S.onda.t)/.7;g.globalAlpha=1-q;g.strokeStyle=`rgb(${S.onda.rgb})`;g.lineWidth=12*(1-q)+2;g.beginPath();g.arc(S.onda.x,S.onda.y,30+ease(q)*190,0,TAU);g.stroke();g.globalAlpha=1}
   /* moedas voam do contador pro nó */S.voa=S.voa.filter(v=>t-v.t<.42);for(const v of S.voa){const q=(t-v.t)/.42,k=q*q,x=lerp(v.x,v.n.p[0],k)+Math.sin(q*Math.PI)*30*v.n.R.pe,y=lerp(v.y,v.n.p[1],k);moedaE(x,y,22,q*9+v.t)}
   if(ch&&Math.random()<dt*14)part({x:R(0,W),y:-10,vx:R(-20,20),vy:R(40,90),g:10,vida:R(4,6),tam:R(4,7),cor:Object.values(RAMO)[Math.floor(Math.random()*4)].f[2],tipo:'luz'});
-  {const q=T.find(q=>existe(q)&&q.p&&!M.toque&&Math.hypot(M.x-q.p[0],M.y-q.p[1])<38)||(M.toque||EP?S.foco:null);if(q&&t-q.nasce>.7&&t>q.abre+.3)placaNo(q,t)}
+  if(EP)placaPe(t);else{const q=T.find(q=>existe(q)&&q.p&&!M.toque&&Math.hypot(M.x-q.p[0],M.y-q.p[1])<38)||(M.toque||EP?S.foco:null);if(q&&t-q.nasce>.7&&t>q.abre+.3)placaNo(q,t)}
   /* contador */{const [x,y]=topo(),s=S.seg?Math.max(0,Math.round(PERFIL.moedas-S.seg.custo*Math.min(1,S.seg.carga))):PERFIL.moedas;S.mostra+=(s-S.mostra)*Math.min(1,dt*14);const f=t-S.pulo,k=f>=0&&f<.4?1+.25*Math.sin(f/.4*Math.PI):1,v=''+Math.round(S.mostra),G=g.createRadialGradient(x,y,10,x,y,130);G.addColorStop(0,'rgba(12,4,20,.72)');G.addColorStop(1,'rgba(12,4,20,0)');g.fillStyle=G;g.fillRect(x-130,y-50,260,100);g.save();g.translate(x,y);g.scale(k,k);const w=v.length*26;halo(-w/2-12,0,44,'90,240,220',.4);moedaE(-w/2-12,0,44,Math.sin(t*1.1)>.96?(t*9)%TAU:0);texto(v,16,2,26,'#c8fff4',{borda:'#0c1a24'});g.restore()}
-  /* dica: a mão segura um nó que dá pra comprar */const alvo=T.filter(pode).sort((a,b)=>a.custo-b.custo)[0];if(alvo&&!S.seg&&!S.foco&&!T.some(q=>q.p&&existe(q)&&Math.hypot(M.x-q.p[0],M.y-q.p[1])<38)&&(t-S.dica<2.4||t-S.parado>5&&t>5)){const q=(t*.8)%1.6,ap=q>.35&&q<1.25;mao(alvo.p[0]+6,alvo.p[1]+10,Math.min(1,(t-S.parado)*2),ap);if(ap){g.strokeStyle='rgba(255,246,200,.8)';g.lineWidth=5;g.beginPath();g.arc(alvo.p[0],alvo.p[1],33,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,(q-.35)/.8));g.stroke()}}}};
+  /* dica: a mão segura um nó que dá pra comprar */const alvo=T.filter(pode).sort((a,b)=>a.custo-b.custo)[0];if(TU.p>=0){if(t>=TU.t)tutorial(t)}else if(alvo&&!EP&&!S.seg&&!S.foco&&!T.some(q=>q.p&&existe(q)&&Math.hypot(M.x-q.p[0],M.y-q.p[1])<38)&&(t-S.dica<2.4||t-S.parado>5&&t>5)){const q=(t*.8)%1.6,ap=q>.35&&q<1.25;mao(alvo.p[0]+6,alvo.p[1]+10,Math.min(1,(t-S.parado)*2),ap);if(ap){g.strokeStyle='rgba(255,246,200,.8)';g.lineWidth=5;g.beginPath();g.arc(alvo.p[0],alvo.p[1],33,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,(q-.35)/.8));g.stroke()}}}};
 if(PERFIL.nos.length>=T.length)S.cheia=.01;
 const PORTA={get perfil(){return{moedas:PERFIL.moedas,nos:[...PERFIL.nos]}},atualiza(p){PERFIL.moedas=p.moedas??PERFIL.moedas;if(p.nos)PERFIL.nos=[...p.nos];S.cheia=PERFIL.nos.length>=T.length?.01:-9},fecha(){FIM.abort();try{AC?.close()}catch(e){}return PORTA.perfil}};
-window.__a={existe,S,T,PERFIL,pode,tem,pt,LUGAR,get k(){return K}};
+window.__a={get W(){return W},get H(){return H},TU,BTP,existe,S,T,PERFIL,pode,tem,pt,LUGAR,get k(){return K}};
 
 requestAnimationFrame(quadro);return PORTA};
 
@@ -6327,6 +6356,7 @@ const CFG = {
  jurosMax: 0.1,
  descontoMeta: 0,
  sorte: 0,
+ premio: 0,
  valorSorte: 0.005,
  tetoRetorno: 0.995,
  rede: 0,
@@ -6337,7 +6367,7 @@ const CFG = {
  livre: {"saldo":1400,"mesas":["caraoucoroa","raspadinha","cacaniquel","roleta","mines","crash"],"patamares":[[0,1],[3000,3],[10000,10],[30000,30],[100000,100]],"ficha":100},
  pacote: {"revenda":0.25,"desconto":0.15,"caixa":[4,5],"tipos":[{"id":"metais","nome":"Metais","base":0.7,"peso":40},{"id":"gases","nome":"Gases Nobres","base":1.2,"peso":25},{"id":"lantanideos","nome":"Lantanídeos","base":1.6,"peso":20},{"id":"radioativo","nome":"Radioativo","base":3,"peso":15}]},
  marcas: [[1500,1],[3000,2],[15000,2],[50000,3],[200000,3],[800000,4],[3000000,5],[10000000,8]],
- melhorias: {"acende":0,"vega":0,"vagas":2,"iniciais":1,"faro":0,"comboRetorno":0,"comboJogadas":0,"chumboDeSaida":0,"mordida":1,"duelo":0,"banca":0,"perdeMenos":0},
+ melhorias: {"acende":0,"vega":0,"vagas":2,"iniciais":1,"faro":0,"comboRetorno":0,"comboJogadas":0,"chumboDeSaida":0,"mordida":1,"duelo":0,"banca":0,"perdeMenos":0,"moeda":0},
  raridades: {"comum":{"peso":62,"preco":0.12,"forca":1},"incomum":{"peso":25,"preco":0.25,"forca":1.5},"rara":{"peso":10,"preco":0.5,"forca":2},"epica":{"peso":2.85,"preco":1.1,"forca":3},"lendaria":{"peso":0.15,"preco":7.5,"forca":5}},
  versoes: {"comum":[0.85,1],"foil":[0.12,3],"fullart":[0.03,8]},
  temFullart: ["rara","epica","lendaria"],
@@ -6538,26 +6568,27 @@ const CFG = {
  loja: {"valoriza":0.1,"tetoVenda":0.25,"resgate":1.3,"avulsas":2,"margem":1.3,"boosterCartas":3,"booster":1.2,"brinde":1,"penhora":0.5},
  trocaNos: {"Bom inquilino":"Meta camarada"},
  arvore: [
+  {"ramo":"Sorte","nome":"Moeda viciada","custo":1,"soma":{"melhorias.moeda":0.1}},
   {"ramo":"Bolso","nome":"Troco no bolso","custo":1,"soma":{"saldoInicial":500}},
-  {"ramo":"Sorte","nome":"Trevo 1","custo":1,"soma":{"sorte":1}},
-  {"ramo":"Figa","nome":"Corpo fechado 1","custo":1,"soma":{"melhorias.mordida":-0.5,"melhorias.duelo":0.04,"melhorias.banca":0.08}},
+  {"ramo":"Sorte","nome":"Trevo 1","custo":1,"soma":{"premio":0.25}},
+  {"ramo":"Figa","nome":"Corpo fechado 1","custo":1,"soma":{"melhorias.mordida":-0.5,"melhorias.duelo":0.1,"melhorias.banca":0.1}},
   {"ramo":"Coleção","nome":"3ª vaga","custo":2,"soma":{"melhorias.vagas":1}},
-  {"ramo":"Figa","nome":"Rede 1","custo":2,"soma":{"rede":0.5}},
+  {"ramo":"Figa","nome":"Rede 1","custo":2,"soma":{"rede":1}},
   {"ramo":"Bolso","nome":"Poupança 1","custo":2,"soma":{"saldoInicial":500}},
-  {"ramo":"Coleção","nome":"Reação forte","custo":3,"soma":{"melhorias.comboRetorno":0.05}},
-  {"ramo":"Bolso","nome":"Meta camarada","custo":3,"soma":{"descontoMeta":0.1}},
-  {"ramo":"Figa","nome":"Corpo fechado 2","custo":3,"depois":"Corpo fechado 1","soma":{"melhorias.mordida":-0.5,"melhorias.duelo":0.04,"melhorias.banca":0.08}},
+  {"ramo":"Coleção","nome":"Reação forte","custo":3,"soma":{"melhorias.comboRetorno":0.25}},
+  {"ramo":"Bolso","nome":"Meta camarada","custo":3,"soma":{"descontoMeta":0.15}},
+  {"ramo":"Figa","nome":"Corpo fechado 2","custo":3,"depois":"Corpo fechado 1","soma":{"melhorias.mordida":-0.5,"melhorias.duelo":0.05,"melhorias.banca":0.1}},
   {"ramo":"Coleção","nome":"4ª vaga","custo":4,"depois":"3ª vaga","soma":{"melhorias.vagas":1}},
-  {"ramo":"Sorte","nome":"Trevo 2","custo":4,"depois":"Trevo 1","soma":{"sorte":1}},
-  {"ramo":"Bolso","nome":"Ficha extra","custo":4,"soma":{"jogadas":1}},
+  {"ramo":"Sorte","nome":"Trevo 2","custo":4,"depois":"Trevo 1","soma":{"premio":0.25}},
+  {"ramo":"Bolso","nome":"Ficha extra","custo":4,"soma":{"jogadas":3}},
   {"ramo":"Figa","nome":"Revanche","custo":5,"soma":{"melhorias.perdeMenos":0.5}},
-  {"ramo":"Figa","nome":"Rede 2","custo":5,"depois":"Rede 1","soma":{"rede":0.5}},
+  {"ramo":"Figa","nome":"Rede 2","custo":5,"depois":"Rede 1","soma":{"rede":1}},
   {"ramo":"Bolso","nome":"Poupança 2","custo":6,"depois":"Poupança 1","soma":{"saldoInicial":1000}},
-  {"ramo":"Coleção","nome":"Bom faro","custo":7,"soma":{"melhorias.faro":0.6}},
-  {"ramo":"Figa","nome":"Corpo fechado 3","custo":8,"depois":"Corpo fechado 2","soma":{"melhorias.chumboDeSaida":1,"melhorias.duelo":0.04,"melhorias.banca":0.09}},
+  {"ramo":"Coleção","nome":"Bom faro","custo":7,"soma":{"melhorias.faro":1}},
+  {"ramo":"Figa","nome":"Corpo fechado 3","custo":8,"depois":"Corpo fechado 2","soma":{"melhorias.chumboDeSaida":1,"melhorias.duelo":0.05,"melhorias.banca":0.1}},
   {"ramo":"Coleção","nome":"5ª vaga","custo":9,"depois":"4ª vaga","soma":{"melhorias.vagas":1}},
   {"ramo":"Bolso","nome":"Herança","custo":10,"depois":"Poupança 2","soma":{"saldoInicial":3000}},
-  {"ramo":"Coleção","nome":"Reação em cadeia","custo":12,"depois":"Reação forte","soma":{"melhorias.acende":0.15,"melhorias.comboRetorno":0.15,"melhorias.comboJogadas":1}}
+  {"ramo":"Coleção","nome":"Reação em cadeia","custo":12,"depois":"Reação forte","soma":{"melhorias.acende":0.15,"melhorias.comboRetorno":0.25,"melhorias.comboJogadas":1}}
  ]
 };
 raiz.CFG_RUN = CFG; if (typeof module !== 'undefined') module.exports = CFG;
@@ -6707,7 +6738,8 @@ raiz.CFG_RUN = CFG; if (typeof module !== 'undefined') module.exports = CFG;
     run.bilhetes = () => { const m = sala(); if (!m.bilhetes) return null; const k = base(); return m.bilhetes.map(b => ({ id: b.id, nome: b.nome, preco: R$(b.preco * k), simbolos: b.simbolos.map(([s, mult]) => ({ s, mult, paga: R$(b.preco * k * mult * run.fator(mult)) })) })); };
     run.descreve = s => descreve(c, s, e.livre ? {} : { meta: meta(), minima: minima() });
     /* quanto a sorte e o combo multiplicam o prêmio desta jogada; a tela pode mostrar */
-    run.fator = mult => { const m = sala(), s = Math.max(m.rtp, Math.min(c.tetoRetorno, m.rtp + c.valorSorte * (c.sorte + run.efeitos().sorte))) / m.rtp; return run.comboAceso() && mult >= c.combo.alvoMin - 1e-9 ? Math.max(s, e.combo.retorno / m.rtp) : s; };
+    run.fator = mult => { const m = sala(), s = Math.max(m.rtp, Math.min(c.tetoRetorno, m.rtp + c.valorSorte * (c.sorte + run.efeitos().sorte))) / m.rtp; const f = run.comboAceso() && mult >= c.combo.alvoMin - 1e-9 ? Math.max(s, e.combo.retorno / m.rtp) : s; return e.livre ? f : f * (1 + (c.premio || 0)); };
+    /* árvore: quanto soma na chance de acertar a primeira moeda */ run.moeda = () => (e.livre ? 0 : c.melhorias.moeda || 0);
     run.comboAceso = () => !!e.combo && !!e.mesa && e.combo.usadas < e.combo.jogadas;
     run.apostar = v => { na('mesa'); if (e.mesa.aberta) erro('já tem jogada aberta'); if (!run.apostas().includes(v)) erro('aposta fora da faixa'); if (v > e.saldo) return false; e.mesa.aberta = { v, min: base() }; mov(-v); return true; };
     /* só calcula, não mexe em nada. premio = o que a mesa pagaria sem sorte nem combo (aposta x multiplicador); 0 = perdeu */
@@ -6726,7 +6758,7 @@ raiz.CFG_RUN = CFG; if (typeof module !== 'undefined') module.exports = CFG;
     /* ---- encaixe com as mesas (arte/comum) ---- */
     const praMesa = () => e.reserva.map(x => ({ id: x.id, s: x.s, v: x.v, r: elemento(c, x.s).r, valor: run.valor(x) }));
     run.situacao = () => ({ saldo: e.saldo, moedas: e.moedas, proximaMarca: e.livre ? null : run.proximaMarca(), aluguel: U(), ...(!e.livre && { minima: { valor: minima(), proxima: minima(e.passo + 1) }, noite: { n: e.noite, restam: e.restam, jogadas: c.jogadas } }), reserva: praMesa(), ...(e.fase === 'loja' && { fechados: { ...e.boosters } }), ...(e.fase === 'mesa' && { apostas: run.apostas() }) }); // pra mesa.atualiza(...)
-    run.porta = (extra = {}) => ({ ...run.situacao(), sorte: () => rnd('mesa'), fator: run.fator, paga: run.calcular, ao: run.recebe, apostas: () => run.apostas(), ...(e.mesa && e.mesa.nome === 'raspadinha' && { bilhetes: () => run.bilhetes() }), sair: () => run.podeSair(), ...extra });
+    run.porta = (extra = {}) => ({ ...run.situacao(), sorte: () => rnd('mesa'), fator: run.fator, moeda: run.moeda(), paga: run.calcular, ao: run.recebe, apostas: () => run.apostas(), ...(e.mesa && e.mesa.nome === 'raspadinha' && { bilhetes: () => run.bilhetes() }), sair: () => run.podeSair(), ...extra });
     const carta = x => ({ s: x.s || x.simbolo, v: x.v || x.versao, valor: x.valor });
     /* aviso da mesa. Na rodada, premio = volta sem sorte nem combo; sem ele a rodada é recusada, pra não aplicar o aumento duas vezes */
     run.recebe = a => { if (a.mesa === 'pacote') return doPacote(a); if (a.tipo === 'aposta') return run.apostar(a.aposta); if (a.tipo === 'rodada') { if (typeof a.premio !== 'number') erro('aviso rodada sem premio'); return run.premiar(a.premio); }
@@ -14718,7 +14750,7 @@ function retoma(){liga(Run.carregar(E.run));segue()}
 function livre(){if(!E.livre)liga(Run.criar({semente:semente(),perfil:E.perfil,modo:'livre'}));else liga(Run.carregar(E.livre));segue()}
 function inicio(){if(run)salva();run=null;E.resumo=null;chefeE(null);vaiCena('inicio')}
 function abreDeck(menu){if(DEI)return abreMonta(menu);const vagas=Run.comArvore(C,E.perfil.nos).melhorias.vagas,l=E.perfil.deck,tem=id=>l.some(c=>c.id===id);abreTela('deck',{regras:REGRAS,sair:true,deck:{vagas,equipadas:(E.ultimas||[]).filter(tem).slice(0,vagas),cartas:l},ao(a){if(a.tipo==='equipa')E.ultimas=a.ids.filter(Boolean);if(a.tipo==='sair'){salva();fechaTela();inicio()}if(a.tipo==='comecar'){E.ultimas=a.ids;setTimeout(()=>{fechaTela();menu&&E.run?retoma():nova(a.ids)},120)}}})}
-function abreArvore(){abreTela('arvore',{perfil:{moedas:E.perfil.moedas,nos:E.perfil.nos},arvore:C.arvore,limpo:true,ao(a){if(a.tipo==='compra'){const ok=Run.Arvore.comprar(E.perfil,a.no);salva();return ok}}})}
+function abreArvore(){abreTela('arvore',{perfil:{moedas:E.perfil.moedas,nos:E.perfil.nos},arvore:C.arvore,limpo:true,tutorial:!E.tut?.arvore&&(!window.__semAbertura||!!window.__comTutorial)&&!TESTE,ao(a){if(a.tipo==='tutorial'){(E.tut||={}).arvore=true;salva();return}if(a.tipo==='compra'){const ok=Run.Arvore.comprar(E.perfil,a.no);salva();return ok}}})}
 function abreFichario(){const colecao={};for(const k in E.perfil.fichario){const [s,v]=k.split(':');(colecao[s]??=[]).push(v)}abreTela('fichario',{colecao,sair:true,ao(a){if(a.tipo==='sair')fechaTela()}});/* no PC abre sozinho, em página dupla */if(DEI)setTimeout(()=>aberta==='fichario'&&window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'})),320)}
 function abrePacote(){const meu=run;abreTela('pacote',meu.portaPacote({get semLeque(){return DEI},descreve(s){const d=meu.descreve(s),A=Run.ATRIBUTOS[d.efeito];return{nome:A.nome,frase:d.frase,img:icoE(d.efeito),cor:efeitoDe(s).cor}},ao(a){if(a.tipo==='sair'){salva();fechaTela();return}const r=meu.recebe(a);if(a.tipo==='rodada'||a.tipo==='venda')setTimeout(()=>{if(aberta==='pacote')tela?.atualiza?.(meu.situacao())});if(a.tipo==='rodada')meu.e.reserva.slice(-(a.guardadas||[]).length||1e9).forEach((c,i)=>S.novas[c.id]=agora+.3+i*.15);Run.Perfil.guardar(E.perfil,meu);salva();return r}}))}
 /* ---------- a carta vira mesa ---------- */
@@ -14870,7 +14902,7 @@ function dinheiroS(){const s=S.saldo??run.e.saldo;if(S.vem||tela?.ocupada||run.e
 function pecaS(n,m){MAE.ate=0;const d=Sons.evento(n,{chefe:QUEM_S[m]});MAE.ate=Sons.S.C.currentTime+(+d||0);MAE.chave='peca'}
 /* quanto a luta está por um fio, só pelo placar da tela */
 const fioS=()=>D.placar?clamp(Math.abs(D.placar()-10)/10,0,1):D.m==='mines'?1-clamp(D.d.cofre/(D.d.cheio+D.d.aposta),0,1):D.eu&&D.ele?1:D.ele?.6:D.eu?.5:0;
-function maestro(){if(Sons.mudo!==mudo)Sons.muda(mudo);
+function maestro(){if(MAE.vez!==Sons.vez){MAE.vez=Sons.vez;MAE.chave=null;MAE.ate=0;MAE.motor=null}if(Sons.mudo!==mudo)Sons.muda(mudo);
  /* o motor dos dois foguetes, no duelo da Vega */const q=S.cena==='duelo'&&S.f==='luta'&&D?.R?.m==='crash'&&D.R.f==='anda'&&D.R;if(q){const f=agora-q.ti;(MAE.motor||=Sons.continuo('foguete_motor',1)).set(1+f*f*.6)}else if(MAE.motor){MAE.motor.para();MAE.motor=null}
  if(!Sons.S||Sons.S.C.state!=='running'||/^(fala)?$/.test(ABERTURA.fase))return;const c=S.cena;
  if(c==='duelo'&&S.f==='festa'&&S.fe){if(MAE.fe!==S.fe){MAE.fe=S.fe;pecaS('vitoria',S.fe.m)}return}
@@ -14896,7 +14928,7 @@ function chefeTeste(m){runTeste(m);run.escolherMesa(S.esc);vaiCena('duelo','ofer
 function dinheiroTeste(){if(!TESTE||!run||tela?.ocupada||run.e.mesa?.aberta)return SOM.nao();run.mover(run.e.saldo*9);S.saldo=null;S.mostra=run.e.saldo;tela?.atualiza?.(run.situacao());salva();SOM.moeda()}
 
 /* A versão que aparece na engrenagem. Suba o número e a data a cada atualização que vai pro ar: montar-site.js para se o jogo mudou e o número não. */
-const VERSAO=['1.11','27/12/2026 às 20:11'];
+const VERSAO=['1.12','27/12/2026 às 20:55'];
 
 /* Configurações: um ícone só, por cima de qualquer tela, com volume, sair da mesa e a opção de raspar com um clique. É HTML pra ficar acima das mesas e funcionar com teclado.
    OPC vale pra todas as telas: window.__opc = { vol, volMusica, volEfeitos: 0..1, umClique }. As mesas recebem a opção em ENTRADA.umClique(). */
@@ -15046,32 +15078,45 @@ const VEM=(()=>{const q=document.createElement('canvas'),G=q.getContext('2d');q.
  q.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault()});q.addEventListener('click',e=>{e.stopPropagation();if(MENU.aberto)return;const r=q.getBoundingClientRect();toque((e.clientX-r.left)/K,(e.clientY-r.top)/K)});q.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.stopPropagation();e.preventDefault();if(!e.repeat&&!MENU.aberto)toque()}});
  return{cuida,abre,get on(){return on},get f(){return f},toque}})();
 
-/* Entre a mesa e a loja: a tela FIM DA NOITE, toda noite, diz por que parou de apostar. Na primeira loja da vida (E.tut.loja), quatro passos mostram a loja, a raridade, a carta grátis e a próxima noite.
+/* Entre a mesa e a loja: a tela FIM DA NOITE, toda noite, diz por que parou de apostar. Na primeira loja da vida (E.tut.loja), a pessoa aprende fazendo: toca numa carta, vê o efeito, compra se quiser, põe uma em uso e sabe que não há pressa.
    É um canvas por cima do pano; só ouve o toque. window.__semAbertura (robôs) pula tudo. */
 const NOITE=(()=>{const q=document.createElement('canvas'),G=q.getContext('2d');q.id='noite';q.tabIndex=0;q.setAttribute('role','button');q.style.cssText='z-index:5;display:none;touch-action:none';palco.append(q);
  const RAR=[['comum','COMUM'],['incomum','INCOMUM'],['rara','RARA'],['epica','ÉPICA'],['lendaria','LENDÁRIA']],amostra=r=>C.cartas.find(c=>c.r===r)?.s;
  const uniao=re=>{const l=BOT.filter(b=>re.test(b.id));if(!l.length)return null;const x=Math.min(...l.map(b=>b.x)),y=Math.min(...l.map(b=>b.y));return[x,y,Math.max(...l.map(b=>b.x+b.w))-x,Math.max(...l.map(b=>b.y+b.h))-y]};
- const PASSOS=[
-  {aba:'venda',luz:()=>DEI?[W*.31,92,W*.64,BORDA()-24]:[8,TOPO+4,W-16,H*.5],t:'ESTA É A LOJA',l:['Ela abre toda noite. Aqui você','gasta o que ganhou em cartas.','Cada carta ajuda de um jeito.']},
+ /* cada passo: luz (o que fica claro), livre (onde o toque passa pro jogo; nesses lugares o canvas é recortado) e feito (a pessoa fez, segue sozinho). Sem feito, o botão CONTINUAR */
+ const fila=()=>{const v=lojaV();return[8,v.y0-6,W-16,v.rh+4]},placaCel=()=>{const v=lojaV();return[4,v.py-6,W-8,v.hp+14]},vend=()=>DEI?[W*.31,92,W*.64,BORDA()-24]:fila(),
+  minha=()=>run.e.reserva[0],podeUsar=()=>run.e.reserva.length>0&&run.e.equipadas.length<run.cfg.melhorias.vagas,naoV=()=>run.e.vitrine.filter(Boolean).length;
+ const TODOS=[
+  {aba:'venda',luz:vend,livre:vend,feito:()=>!DEI&&S.olha?.[0]==='k',t:'ESTA É A LOJA',l:()=>['Aqui o dinheiro vira cartas,','e cada carta ajuda de um jeito.',DEI?'Passe o mouse numa pra ver o efeito.':'Toque numa delas pra ver o efeito.']},
+  {aba:'venda',luz:()=>DEI?vend():placaCel(),livre:vend,guarda:()=>naoV(),feito:n=>naoV()<n,t:()=>DEI?'GOSTOU DE ALGUMA?':'É ISSO QUE ELA FAZ',l:()=>['Pra comprar, '+(DEI?'clique':'toque')+' no preço.','Se nenhuma agradar, guarde o','dinheiro e siga em frente.']},
   {raro:1,t:'QUANTO MAIS RARA, MAIS FORTE',l:['Conte os losangos no alto da carta:','de um, na comum, a cinco, na lendária.']},
-  {aba:'suas',luz:()=>DEI?[W*.035,BORDA()+30,W*.32,H*.38]:[8,TOPO+4,W-16,H*.52],t:()=>run.e.reserva.length?'ESTA CARTA É SUA':'SUAS CARTAS',l:()=>[(run.e.reserva.length?'Presente da casa. ':'')+(DEI?'Clique nela':'Toque nela'),'e escolha USAR. Só carta','em uso funciona na mesa.']},
-  {aba:'venda',luz:()=>uniao(/^jogar$/),t:'TUDO PRONTO?',l:()=>['Comece a próxima noite aqui.','Você ganha mais '+run.ver().noite.jogadas+' jogadas,','e a aposta mínima sobe.']}];
+  {se:()=>!DEI&&podeUsar(),luz:()=>uniao(/^aba:suas$/),livre:1,feito:()=>S.aba==='suas',t:'CARTA PARADA NÃO AJUDA',l:['Só funciona a carta em uso.','Toque em SUAS CARTAS.']},
+  {se:podeUsar,aba:'suas',luz:()=>{const c=minha();if(!c)return null;const[X,Y,s]=onde(c.id);return[X-36*s,Y-48*s,72*s,96*s]},livre:1,feito:()=>S.sel!=null,t:'ESTA CARTA É SUA',l:()=>[(DEI?'Clique':'Toque')+' nela pra escolher.']},
+  {se:podeUsar,fica:1,luz:()=>uniao(/^equipar$/),livre:1,guarda:()=>run.e.equipadas.length,feito:n=>run.e.equipadas.length>n,t:'AGORA PONHA EM USO',l:()=>[(DEI?'Clique':'Toque')+' em USAR, e ela já','vale na próxima jogada.']},
+  {aba:'venda',luz:()=>uniao(/^jogar$/),t:'SEM PRESSA',l:()=>['Compre e troque cartas à vontade.','Quando acabar, vá pra PRÓXIMA NOITE:','mais '+run.ver().noite.jogadas+' jogadas, e a mínima sobe.']}];
+ let PASSOS=TODOS,antes=null,furo='';
+ /* recorta os lugares livres: ali o toque cai no jogo, por baixo */
+ const recorta=l=>{const s=l?.length?`path(evenodd,"M0 0H${W*K+4}V${H*K+4}H0Z ${l.map(([x,y,w,h])=>`M${(x*K).toFixed(1)} ${(y*K).toFixed(1)}h${(w*K).toFixed(1)}v${(h*K).toFixed(1)}h${(-w*K).toFixed(1)}Z`).join(' ')}")`:'none';if(s!==furo)q.style.clipPath=furo=s};
  let on=false,modo='',i=0,t=0,ini=0,ult=0,bot=null,dados=null;const val=v=>typeof v==='function'?v():v;
- const mostra=()=>{on=true;ult=0;q.style.display='block';q.focus({preventScroll:true});requestAnimationFrame(quadroN)},some=()=>{on=false;q.style.display='none';cv.focus({preventScroll:true})};
- function passo(n){i=n;ini=t;bot=null;const p=PASSOS[n];if(p.aba&&!DEI)S.aba=p.aba;S.sel=null;q.setAttribute('aria-label',val(p.t)+'. '+val(p.l).join(' '));Sons.toca('carta_pousa')}
- function comeca(fim){if(window.__semAbertura&&!window.__comTutorial||TESTE||on||run?.e.fase!=='loja')return;const tut=!E.tut?.loja;if(!fim&&!tut)return;t=ini=0;bot=null;dados={n:run.e.noite,fim};modo=fim?'fim':'tut';mostra();if(modo==='tut')passo(0);else q.setAttribute('aria-label','Fim da noite. Suas jogadas de hoje acabaram. Ir pra loja')}
- function toque(x,y){if(t-ini<.45||!bot||x!=null&&!(x>=bot.x&&x<=bot.x+bot.w&&y>=bot.y&&y<=bot.y+bot.h))return;SOM.clique();if(modo==='fim'){if(E.tut?.loja)return some();modo='tut';return passo(0)}if(i<PASSOS.length-1)return passo(i+1);(E.tut||={}).loja=true;salva();some()}
- function botao(s,x,y,w,h){bt('_n',s,x,y,w,h,'ouro',h*.66,{pulsa:1});BOT.pop();bot={x:x-w/2-8,y:y-h/2-8,w:w+16,h:h+26}}
+ const mostra=()=>{on=true;ult=0;q.style.display='block';q.focus({preventScroll:true});requestAnimationFrame(quadroN)},some=()=>{on=false;recorta(null);q.style.display='none';cv.focus({preventScroll:true})};
+ function passo(n){i=n;ini=t;bot=null;const p=PASSOS[n];if(p.aba&&!DEI)S.aba=p.aba;if(!p.fica)S.sel=null;antes=p.guarda?.();recorta(null);q.focus({preventScroll:true});q.setAttribute('aria-label',val(p.t)+'. '+val(p.l).join(' '));Sons.toca('carta_pousa')}
+ function comeca(fim){if(window.__semAbertura&&!window.__comTutorial||TESTE||on||run?.e.fase!=='loja')return;const tut=!E.tut?.loja;if(!fim&&!tut)return;t=ini=0;bot=null;dados={n:run.e.noite,fim};modo=fim?'fim':'tut';mostra();if(modo==='tut')entra();else q.setAttribute('aria-label','Fim da noite. Suas jogadas de hoje acabaram. Ir pra loja')}
+ function toque(x,y){if(t-ini<.45||!bot||x!=null&&!(x>=bot.x&&x<=bot.x+bot.w&&y>=bot.y&&y<=bot.y+bot.h))return;SOM.clique();if(modo==='fim'){if(E.tut?.loja)return some();return entra()}segueT()}
+ function entra(){modo='tut';S.olha=null;PASSOS=TODOS.filter(p=>!p.se||p.se());passo(0)}
+ function segueT(){if(i<PASSOS.length-1)return passo(i+1);(E.tut||={}).loja=true;salva();some()}
+ function botao(s,x,y,w,h,c='ouro'){bt('_n',s,x,y,w,h,c,h*.66,{pulsa:c==='ouro'?1:0});BOT.pop();bot={x:x-w/2-8,y:y-h/2-8,w:w+16,h:h+26}}
  function pinta(){const e=t-ini,x=W/2;G.clearRect(0,0,W+2,H+2);
   if(modo==='fim'){g.fillStyle='#120a2c';g.fillRect(-2,-2,W+4,H+4);for(let k=0;k<60;k++){g.globalAlpha=.35+.5*Math.abs(Math.sin(t*1.5+k));g.fillStyle='#d8ccff';g.fillRect(hash(k)*W,hash(k+90)*H*.8,3,3)}g.globalAlpha=1;
    /* a lua sobe */const yl=lerp(H*.5,H*(DEI?.2:.2),ease(seg(e,0,.9))),r=DEI?126:140;halo(x,yl,r*1.4,'255,230,160',.35);g.imageSmoothingEnabled=false;g.drawImage(I_LUA,x-r/2,yl-r/2,r,r);
    letra('FIM DA NOITE '+dados.n,x,H*(DEI?.44:.38),DEI?104:74,'#ffe08a',{k:back(seg(e,.35,.75))||.01,rot:-.02});g.globalAlpha=ease(seg(e,.7,1));const T=DEI?38:36,y=H*(DEI?.59:.49);['Suas '+run.ver().noite.jogadas+' jogadas de hoje acabaram.','Antes de voltar pra mesa, passe na loja.'].forEach((s,k)=>letra(s,x,y+k*46,cabe(s,T,W-30,LETRA_T),k?'#ffd8a8':'#ffffff'));g.globalAlpha=1;if(e>.45)botao('IR PRA LOJA',x,H*(DEI?.83:.74),DEI?340:Math.min(400,W-60),DEI?74:86);return}
-  /* tutorial: escurece tudo, menos o lugar de que se fala */const p=PASSOS[i],z=p.luz?.(),a=.8;g.fillStyle=`rgba(10,2,14,${p.raro?.9:a})`;if(z){const[X,Y,w,h]=z;g.fillRect(-2,-2,W+4,Y+2);g.fillRect(-2,Y+h,W+4,H);g.fillRect(-2,Y,X+2,h);g.fillRect(X+w,Y,W,h);g.strokeStyle='#ffe08a';g.lineWidth=4;g.globalAlpha=.6+.4*Math.sin(t*5);g.strokeRect(X,Y,w,h);g.globalAlpha=1}else g.fillRect(-2,-2,W+4,H+4);
-  const w=DEI?500:W-28,h=DEI?222:276;let cx=x,cy=p.raro?H-h/2-(DEI?26:70):H/2;if(z){const[X,Y,zw,zh]=z;if(DEI&&i===2)cx=Math.min(W-w/2-20,X+zw+w/2+24),cy=Y+zh/2;else cy=Y+zh+h/2+18<H-8?Y+zh+h/2+18:Y-h/2-22;if(DEI&&i===3)cx=Math.min(W-w/2-20,X+zw/2)}
+  /* tutorial: escurece tudo, menos o lugar de que se fala */const p=PASSOS[i],z=p.luz?.(),fz=!z||e<.3?null:p.livre===1?z:p.livre?.(),F=[z,fz!==z&&fz].filter(Boolean);
+  /* a mão só passa depois que a janela abriu */recorta(fz?[fz]:null);G.save();G.beginPath();G.rect(-2,-2,W+4,H+4);for(const[X,Y,w,h]of F){G.moveTo(X,Y);G.lineTo(X,Y+h);G.lineTo(X+w,Y+h);G.lineTo(X+w,Y);G.closePath()}g.fillStyle=`rgba(10,2,14,${p.raro?.9:.8})`;G.fill('evenodd');G.restore();
+  if(z){const[X,Y,w,h]=z,m=3+(p.feito?3+3*Math.sin(t*6):0);g.strokeStyle='#ffe08a';g.lineWidth=p.feito?6:4;g.strokeRect(X-m,Y-m,w+m*2,h+m*2)}
+  const w=DEI?500:W-28,h=DEI?232:clamp(lojaV().py-lojaV().y0-lojaV().rh-22,238,264);let cx=x,cy=p.raro?H-h/2-(DEI?26:70):H/2;if(z){const[X,Y,zw,zh]=z;if(DEI&&p.aba==='suas'||DEI&&p.fica)cx=Math.min(W-w/2-20,X+zw+w/2+24),cy=Y+zh/2;else cy=Y+zh+h/2+18<H-8?Y+zh+h/2+18:Y-h/2-22;if(DEI&&!p.livre)cx=Math.min(W-w/2-20,X+zw/2)}
   cy=clamp(cy,h/2+12,H-h/2-14);
   if(p.raro){const l=RAR.map(r=>[...r,amostra(r[0])]),n=DEI?5:3;l.forEach((r,k)=>{const lin=k/n|0,c=lin?l.length-n:Math.min(n,l.length),X=x+(k%n-(c-1)/2)*(DEI?196:W/3.1),Y=DEI?H*.3:H*.19+lin*250,b=back(seg(e,.1+k*.12,.4+k*.12));if(!b||!r.at(-1))return;const E_=DEI?2.05:1.75;g.save();g.translate(X,Y);g.scale(b,b);cartaE({s:r.at(-1),v:'comum'},0,0,E_,{luz:k>2?(k===4?'255,210,70':'220,150,255'):null});letra(r[1],0,44*E_+22,30,COR_R[r[0]]);letra('FORÇA '+(''+C.raridades[r[0]].forca).replace('.',','),0,44*E_+48,24,'#fff1d6');g.restore()})}
-  const k=back(seg(e,0,.3))||.01;g.save();g.translate(cx,cy);g.scale(k,k);placa(-w/2,-h/2,w,h,'#3a0a2a',{borda:'#ffe08a'});const L=val(p.l),tt=val(p.t);letra(tt,0,-h/2+40,cabe(tt,46,w-36,LETRA_T),'#ffe08a');const y0=-h/2+(DEI?76:82)+(3-L.length)*14;L.forEach((s,j)=>letra(s,0,y0+j*(DEI?29:32),DEI?30:32,'#fff1d6',{sombra:0}));letra((i+1)+' DE '+PASSOS.length,-w/2+20,h/2-36,24,'#c8a0b8',{al:'left',sombra:0});g.restore();if(e>.3)botao(i<PASSOS.length-1?'CONTINUAR':'ENTENDI',cx+(DEI?40:46),cy+h/2-44,DEI?250:270,DEI?52:60)}
- function quadroN(ms){if(!on||FIM.signal.aborted)return;requestAnimationFrame(quadroN);const dt=ult?Math.min(.05,(ms-ult)/1000):0;ult=ms;if(MENU.aberto)return;if(!run||S.cena!=='loja')return some();t+=dt;if(q.width!==cv.width||q.height!==cv.height){q.width=cv.width;q.height=cv.height}const a=g;g=G;g.setTransform(DP*K,0,0,DP*K,0,0);g.globalAlpha=1;g.imageSmoothingEnabled=false;try{pinta()}finally{g=a}}
+  const k=back(seg(e,0,.3))||.01;g.save();g.translate(cx,cy);g.scale(k,k);placa(-w/2,-h/2,w,h,'#3a0a2a',{borda:'#ffe08a'});const L=val(p.l),tt=val(p.t);letra(tt,0,-h/2+40,cabe(tt,46,w-36,LETRA_T),'#ffe08a');const y0=-h/2+(DEI?72:78)+(3-L.length)*14;L.forEach((s,j)=>letra(s,0,y0+j*(DEI?29:32),DEI?30:32,'#fff1d6',{sombra:0}));letra((i+1)+' DE '+PASSOS.length,-w/2+20,h/2-36,24,'#c8a0b8',{al:'left',sombra:0});g.restore();const so=p.feito&&!p.guarda&&!DEI||p.livre===1;/* passo de fazer: o botão é só a saída de quem não quer */if(e>.3)botao(so?'PULAR':p.guarda&&!DEI?'AGORA NÃO':i<PASSOS.length-1?'CONTINUAR':'ENTENDI',so?cx+w/2-(DEI?80:90):cx+(DEI?40:46),cy+h/2-(DEI?44:46),so?(DEI?120:140):DEI?250:270,so?(DEI?40:48):DEI?52:58,so?'cinza':'ouro')}
+ function quadroN(ms){if(!on||FIM.signal.aborted)return;requestAnimationFrame(quadroN);const dt=ult?Math.min(.05,(ms-ult)/1000):0;ult=ms;if(MENU.aberto)return;if(!run||S.cena!=='loja')return some();t+=dt;if(q.width!==cv.width||q.height!==cv.height){q.width=cv.width;q.height=cv.height}const a=g;g=G;g.setTransform(DP*K,0,0,DP*K,0,0);g.globalAlpha=1;g.imageSmoothingEnabled=false;try{if(modo==='tut'&&t-ini>.3&&PASSOS[i].feito?.(antes))segueT();if(on)pinta()}finally{g=a}}
  q.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault()});q.addEventListener('click',e=>{e.stopPropagation();if(MENU.aberto)return;const r=q.getBoundingClientRect();toque((e.clientX-r.left)/K,(e.clientY-r.top)/K)});q.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.stopPropagation();e.preventDefault();if(!e.repeat&&!MENU.aberto)toque()}});
  return{comeca,get on(){return on},get bot(){return bot},get passo(){return modo+i}}})();
 /* um dedo só: com a moeda na mão, o segundo dedo não troca aposta, lado nem carta. Vale pra todas as mesas e lutas. O dedo é contado aqui, sem isPrimary: se o iPhone engolir o fim de um toque, o próximo não fica preso */
