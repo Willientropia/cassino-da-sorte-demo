@@ -14,6 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1a0c16">
 <script>window.__DEMO_SITE=true</script>
+<style>html.app,html.app body{height:var(--tela)}html.app #palco{position:absolute;bottom:auto;height:calc(var(--tela) - env(safe-area-inset-top))}</style>
+<script>{const R=document.documentElement,f=()=>{const pe=innerHeight>innerWidth,s=screen.height,ok=navigator.standalone===true&&pe&&s>=innerHeight&&s-innerHeight<90;R.classList.toggle('app',ok);R.style.setProperty('--tela',s+'px');if(ok)scrollTo(0,0)};f();addEventListener('resize',f);addEventListener('pageshow',f)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Jersey+15&family=Pixelify+Sans:wght@700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
