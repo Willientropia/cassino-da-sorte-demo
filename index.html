@@ -18,6 +18,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Jersey+15&family=Pixelify+Sans:wght@700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
+/* nada na página é texto pra selecionar: no iPhone, a seleção (até da engrenagem) cancela os toques do jogo */
+*,*::before,*::after{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#7a1f4a;transition:background .4s;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 #palco{position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:0}
@@ -14421,7 +14423,7 @@ function telaDemo(t){const q=t-S.ch,x=CX(),L=rostosDemo(),n=DEI?6:3,r=DEI?104:12
  letra('FIM DA DEMO',x,H*(DEI?.15:.12),DEI?130:100,'#ffe08a',{k,rot:-.02+Math.sin(t*2)*.008});letra('Você quebrou o Leitão!',x,H*(DEI?.3:.2),DEI?46:42,'#fff1d6');letra('No jogo completo, faltam estes seis:',x,H*(DEI?.38:.27),DEI?34:32,'#ffc8a8');
  L.forEach(([m,c],i)=>{const X=x+(i%n-(n-1)/2)*vao,Y=(DEI?H*.55:H*.39)+(i/n|0)*(r+44)+Math.sin(t*2+i)*4,e=back(seg(q,.3+i*.1,.65+i*.1));if(!e)return;g.save();g.translate(X,Y);g.scale(e,e);g.imageSmoothingEnabled=false;g.drawImage(c,-r/2,-r/2,r,r);g.restore();const s=C.chefes[m].split(' ')[m==='crash'?1:0].toUpperCase();letra(m==='banca'?'A BANCA':s,X,Y+r/2+18,28,'#fff1d6')});
  if(q<.9)return;if(DEI){bt('livreD','MODO LIVRE',x-150,H*.86,280,72,'vermelho',50,{pulsa:1});bt('denovo','JOGAR DE NOVO',x+135,H*.86,250,58,'ouro',38);bt('menu','INÍCIO',x+345,H*.86,130,50,'cinza',32)}
- else{bt('livreD','MODO LIVRE',x,H-240,Math.min(420,W-50),88,'vermelho',56,{pulsa:1});bt('denovo','JOGAR DE NOVO',x,H-140,320,62,'ouro',40);bt('menu','INÍCIO',x,H-62,200,50,'cinza',32)}}
+ else{bt('livreD','MODO LIVRE',x,H-240,Math.min(420,W-50),88,'vermelho',56,{pulsa:1});bt('denovo','JOGAR DE NOVO',x,H-140,320,62,'ouro',40);bt('menu','INÍCIO',x,H-62-sobeCel()*.6,200,50,'cinza',32)}}
 
 /* PC deitado, a versão principal: painel fixo à esquerda, o jogo no resto da tela e o deck em leque embaixo. Lógica de 1280 por 720 (ou 800, no Steam Deck).
    O celular em pé usa as versões de jogo.js; quem escolhe é DEI. */
@@ -14652,8 +14654,8 @@ const t_loja=()=>agora-S.ch;
 function cenaAperto(t){const V=regra(),A=V?.aperto;if(!A)return;const x=CX(),l=[...run.e.equipadas,...run.e.reserva],n=l.length,y0=DEI?H*.2:TOPO+70,yc=DEI?H*.52:H*.5,co=DEI?n:Math.min(n,3),c=l.find(q=>q.id===S.sel);letra('FALTAM '+din(A.falta),x,y0,DEI?92:64,'#ff9a88',{k:1+.02*Math.sin(t*6)});letra('A APOSTA MÍNIMA É '+din(V.minima.valor)+(n?'. PENHORE UMA CARTA':''),x,y0+(DEI?62:48),cabe('A APOSTA MÍNIMA É $10.000. PENHORE UMA CARTA',DEI?36:30,W-30,LETRA_T),'#fff1d6');
  /* sem carta pra penhorar, quem olha é o agiota */if(!n&&run.podeEmprestar()){const e=DEI?15:17,w=I_CAVEIRA.width*e,h=I_CAVEIRA.height*e,Y=yc+(DEI?8:0)+Math.sin(t*1.8)*7;halo(x,Y,w*1.5,'255,70,80',.34);g.save();g.imageSmoothingEnabled=false;g.fillStyle='rgba(10,2,14,.45)';g.fillRect(x-w*.36,yc+h/2+26,w*.72,10);g.drawImage(I_CAVEIRA,x-w/2|0,Y-h/2|0,w,h);g.restore()}
  const p=DEI?Math.min(170,(W-120)/Math.max(1,n)):Math.min(170,(W-20)/co),li=Math.ceil(n/co)||1,e=DEI?1.8:li>2?1.25:1.7;l.forEach((q,i)=>{const r=i/co|0,na=Math.min(co,n-r*co),X=x+(i%co-(na-1)/2)*p,Y=yc+(r-(li-1)/2)*(88*e+62),sel=S.sel===q.id,b={id:'c'+q.id,x:X-Math.min(p/2,34*e),y:Y-46*e,w:Math.min(p,68*e),h:92*e+44};BOT.push(b);if(dentro(b))M.mao=true;cartaE(q,X,Y-(sel?14:0),e*(sel?1.05:1),{luz:sel?'255,230,120':null});letra('+'+din(run.precoPenhora(q)),X,Y+44*e+24,30,'#a8ff9a')});
- const y1=H-(DEI?52:130);if(c)bt('c'+c.id,'PENHORAR +'+din(run.precoPenhora(c)),DEI?x-190:x,y1,DEI?340:Math.min(440,W-40),DEI?56:64,'ouro',38,{pulsa:1});else if(run.podeEmprestar())bt('emp','PEGAR '+din(A.emprestimo)+' COM O AGIOTA',DEI?x-190:x,y1,DEI?420:Math.min(480,W-40),DEI?56:64,'vermelho',36);
- const s=S.des&&t-S.des<3?'DESISTIR MESMO?':'DESISTIR DA RUN';bt('desiste',s,DEI?x+(c?130:180):x,DEI?y1:H-50,DEI?250:260,DEI?44:46,'cinza',30);if(!c&&run.podeEmprestar())letra('ELE COBRA EM DUAS PARCELAS, QUANDO A LOJA ABRIR',DEI?x:x,y1-(DEI?46:48),DEI?27:23,'#ffb8a8')}
+ /* acima da faixa de baixo do iPhone, onde o toque é do sistema */const y1=H-(DEI?52:142)-sobeCel();if(c)bt('c'+c.id,'PENHORAR +'+din(run.precoPenhora(c)),DEI?x-190:x,y1,DEI?340:Math.min(440,W-40),DEI?56:64,'ouro',38,{pulsa:1});else if(run.podeEmprestar())bt('emp','PEGAR '+din(A.emprestimo)+' COM O AGIOTA',DEI?x-190:x,y1,DEI?420:Math.min(480,W-40),DEI?56:64,'vermelho',36);
+ const dz=S.des&&t-S.des<5;bt('desiste',dz?(DEI?'CLIQUE DE NOVO':'TOQUE DE NOVO PRA DESISTIR'):'DESISTIR DA RUN',DEI?x+(c?130:180):x,DEI?y1:H-58-sobeCel(),DEI?250:dz?390:290,DEI?44:54,dz?'vermelho':'cinza',30,{pulsa:dz});if(!c&&run.podeEmprestar())letra('ELE COBRA EM DUAS PARCELAS, QUANDO A LOJA ABRIR',DEI?x:x,y1-(DEI?46:48),DEI?27:23,'#ffb8a8')}
 function alivia(){if(run.e.fase!=='aperto')segue()}
 
 /* "A casa SEMPRE ganha.", em tela preta, só depois de clicar em JOGAR ou CONTINUAR. Nunca ao abrir o jogo: o autor levava susto.
@@ -14806,7 +14808,7 @@ const motivo=id=>id==='sairmesa'?(aberta==='pacote'?'TERMINE DE ABRIR O PACOTE':
 function depois(ok,id){if(ok===false||ok==null)return nega(id);Run.Perfil.guardar(E.perfil,run);salva();return true}
 const ACAO={voltarDM(){SOM.clique();salva();inicio()},comecarDM(){Sons.toca('confirma');DM.menu&&E.run?retoma():nova(DM.eq.slice())},campanha(){S.aperta=agora;Sons.toca('confirma');treme=10;chuva(CX(),DEI?H-BARRA:424,70,['#ffe36a','#ff5a78','#ffffff'],1.1);setTimeout(()=>ABERTURA.passa(()=>E.run?retoma():comeca()),180)},livre(){Sons.toca('confirma');livre()},arvore(){if(S.cena!=='fim')return;SOM.clique();abreArvore()},deck(){SOM.clique();DEI||E.perfil.deck.length?abreDeck(true):avisoT('CARTAS NÃO VENDIDAS FICAM AQUI')},fichario(){SOM.clique();abreFichario()},
  joga(){entraMesa()},menu(){SOM.clique();inicio()},voltar(){if(D&&S.f==='bomba'||S.f==='luta'){salva()}SOM.clique();S.f=null;inicio()},encerrar(){run.desistir();segue()},desafiar(){DEI&&SOLTA.aposta?aceitaD():comecaDuelo()},seguir(){SOM.clique();segue()},continua,apostaT,saca:sacaT,fogeT(){Duelo.larga(D.d);salva();fimDoDuelo(false)},
- emp(){run.emprestar();S.saldo=null;salva();Sons.toca('confirma');alivia()},desiste(){if(!S.des||agora-S.des>3){S.des=agora;return SOM.clique()}run.desistir();salva();segue()},
+ emp(){run.emprestar();S.saldo=null;salva();Sons.toca('confirma');alivia()},desiste(){if(!S.des||agora-S.des>5){S.des=agora;return SOM.nao()}S.des=0;run.desistir();salva();segue()},
  saquinho(){const n=run.e.reserva.length;if(depois(run.comprarBooster(),'saquinho')){Sons.toca('confirma');flash=.25;flashCor='255,160,220';treme=7;run.e.reserva.slice(n).forEach((c,i)=>S.novas[c.id]=agora+.2+i*.25);S.rol=maxR()}},pacote(){SOM.desliza();abrePacote()},caixa(){const n=run.e.caixa?.n;if(depois(run.comprarCaixa(),'caixa')){Sons.toca('confirma');flash=.25;flashCor='220,180,255';treme=8;chuva(W*(DEI?.71:.6),H*.3,60,['#ffe36a','#e0b0ff','#ffffff'],.9);diz_(n+' BOOSTERS SEUS. ABRA EM PACOTES')}},
  equipar(){run.equipar([...run.e.equipadas.map(c=>c.id),S.sel]);const [x,y]=onde(S.sel);const n=S.np||0,f=run.efeitos();Sons.toca('carta_encaixa');chuva(x,y,16,['#ffe36a','#fff'],.5);if(f.reacoes.length>n||f.familia&&f.familia!==S.fam){Sons.toca('reacao');flash=.2;flashCor='240,120,250';treme=9}S.np=f.reacoes.length;S.fam=f.familia;S.sel=null;salva()},guardar(){run.equipar(run.e.equipadas.map(c=>c.id).filter(i=>i!==S.sel));S.np=run.efeitos().reacoes.length;SOM.desliza();S.sel=null;salva()},
  vender(){const [x,y]=onde(S.sel);if(depois(run.vender(S.sel),'vender')){Sons.toca('vende');chuva(x,y,30,['#ffe36a','#fff']);S.sel=null}},resgatar(){if(depois(run.resgatar(S.sel),'resgatar')){Sons.toca('confirma');S.sel=null}},jogar(){Sons.toca('confirma');run.fecharLoja();S.linhas=[];salva();segue()}};
@@ -14825,7 +14827,7 @@ const JOGO={fundo:true,roda(d){if(S.cena==='monta')DM.rol-=d*140;else if(!tela&&
   if(run&&c!=='mesa'){mola(S,'chb',S.f==='oferta'?Math.min(500,H*.5):Math.min(408,H*.42),dt,9);
    if(c==='caminho'&&!run.e.livre){const v=run.ver(),cur=S.esc===v.atual||v.atual==='banca',n=v.atual;chefeE(n);const perto=!!v.meta?.batida;mola(CHF,'sil',perto?0:1,dt,6);mola(CHF,'k',cur?ESPIA[n]*(perto?1:.92):0,dt,7);CHF.e=clamp((S.cy-200*S.ce-TOPO+20)/(ALT_P*(ESPIA[n]-.1)),2.2,3.2);desenhaChefe(CX(),S.cy-196*S.ce,TOPO-12,t,dt)}
    else if(c==='duelo'&&S.f!=='festa'){mola(CHF,'sil',0,dt,8);mola(CHF,'k',D?.fase==='acabou'&&D.v?.55:1,dt,7);mola(CHF,'e',S.f==='oferta'?Math.min(2.7,(CHB()-TOPO+16)/ALT_P):Math.min(2.2,(CHB()-TOPO+24)/ALT_P),dt,8);discoC(CX(),CHB()-CHF.e*62,CHF.e*56*Math.max(.05,CHF.k),TINTAS[CHF.nome]?.[5]||'#c82840',t);desenhaChefe(CX(),CHB()+6,0,t,dt)}else CHF.k=0;
-   if(K_.caminho>.02){trilha(t,K_.caminho);if(!run.e.livre)fileira(t,dt,K_.caminho)}centro(t,dt);if(c==='caminho'&&!tela&&!S.abrindo){const b={id:'voltar',x:CX()-larg()/2-4,y:TOPO,w:54,h:54},hv=dentro(b);if(hv)M.mao=true;g.fillStyle=NK;for(let i=0;i<9;i++)g.fillRect(b.x+13+i,b.y+24-i,4,6+i*2);g.fillRect(b.x+22,b.y+21,20,12);g.fillStyle=hv?'#ffd884':'#fff1d6';for(let i=0;i<8;i++)g.fillRect(b.x+16+i,b.y+26-i,2,2+i*2);g.fillRect(b.x+23,b.y+23,17,8);BOT.push(b);if(run.e.livre)bt('encerrar','ENCERRAR',CX(),H-52,260,58,'vermelho',36)}
+   if(K_.caminho>.02){trilha(t,K_.caminho);if(!run.e.livre)fileira(t,dt,K_.caminho)}centro(t,dt);if(c==='caminho'&&!tela&&!S.abrindo){const b={id:'voltar',x:CX()-larg()/2-4,y:TOPO,w:54,h:54},hv=dentro(b);if(hv)M.mao=true;g.fillStyle=NK;for(let i=0;i<9;i++)g.fillRect(b.x+13+i,b.y+24-i,4,6+i*2);g.fillRect(b.x+22,b.y+21,20,12);g.fillStyle=hv?'#ffd884':'#fff1d6';for(let i=0;i<8;i++)g.fillRect(b.x+16+i,b.y+26-i,2,2+i*2);g.fillRect(b.x+23,b.y+23,17,8);BOT.push(b);if(run.e.livre)bt('encerrar','ENCERRAR',CX(),H-58-sobeCel(),260,58,'vermelho',36)}
    if(c==='duelo'){if(S.f==='oferta')oferta(t,ease(seg(t-S.ch,.1,.5)));else if(S.f==='festa')cenaFesta(t);else{cenaDuelo(t,dt,ease(seg(t-D.t,D.fase==='chega'?0:-9,.4)));if(D)naFrente(()=>balaoC(CX()-larg()/2+76,CHB()+(D.m==='mines'?-46:14),larg()-152,96,17,D.m==='mines'?CHB()+26:0))}}
    if(run&&c==='aperto')cenaAperto(t);if(run&&c==='loja')cenaLoja(t,dt,seg(t-S.ch,0,.5));if(run&&S.f!=='festa')painel(t,dt)}
   if(c==='mesa'&&run){const f=()=>{if(!run.e.livre)fileira(t,dt,1);painel(t,dt)};aberta==='crash'&&tela?emCima(f):f()}if(c==='inicio')cenaInicio(t,seg(t-S.ch,0,.45));if(c==='fim')cenaFim(t,1);botaoCartas();aberta==='pacote'?emCima(()=>desAviso(t)):desAviso(t)}};
@@ -14894,7 +14896,7 @@ function chefeTeste(m){runTeste(m);run.escolherMesa(S.esc);vaiCena('duelo','ofer
 function dinheiroTeste(){if(!TESTE||!run||tela?.ocupada||run.e.mesa?.aberta)return SOM.nao();run.mover(run.e.saldo*9);S.saldo=null;S.mostra=run.e.saldo;tela?.atualiza?.(run.situacao());salva();SOM.moeda()}
 
 /* A versão que aparece na engrenagem. Suba o número e a data a cada atualização que vai pro ar: montar-site.js para se o jogo mudou e o número não. */
-const VERSAO=['1.10','27/12/2026 às 20:09'];
+const VERSAO=['1.11','27/12/2026 às 20:11'];
 
 /* Configurações: um ícone só, por cima de qualquer tela, com volume, sair da mesa e a opção de raspar com um clique. É HTML pra ficar acima das mesas e funcionar com teclado.
    OPC vale pra todas as telas: window.__opc = { vol, volMusica, volEfeitos: 0..1, umClique }. As mesas recebem a opção em ENTRADA.umClique(). */
@@ -15072,8 +15074,13 @@ const NOITE=(()=>{const q=document.createElement('canvas'),G=q.getContext('2d');
  function quadroN(ms){if(!on||FIM.signal.aborted)return;requestAnimationFrame(quadroN);const dt=ult?Math.min(.05,(ms-ult)/1000):0;ult=ms;if(MENU.aberto)return;if(!run||S.cena!=='loja')return some();t+=dt;if(q.width!==cv.width||q.height!==cv.height){q.width=cv.width;q.height=cv.height}const a=g;g=G;g.setTransform(DP*K,0,0,DP*K,0,0);g.globalAlpha=1;g.imageSmoothingEnabled=false;try{pinta()}finally{g=a}}
  q.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault()});q.addEventListener('click',e=>{e.stopPropagation();if(MENU.aberto)return;const r=q.getBoundingClientRect();toque((e.clientX-r.left)/K,(e.clientY-r.top)/K)});q.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.stopPropagation();e.preventDefault();if(!e.repeat&&!MENU.aberto)toque()}});
  return{comeca,get on(){return on},get bot(){return bot},get passo(){return modo+i}}})();
-/* um dedo só: com a moeda na mão, o segundo dedo não troca aposta, lado nem carta. Vale pra todas as mesas e lutas */
-for(const n of['pointerdown','pointermove','pointerup','pointercancel'])window.addEventListener(n,e=>{if(!e.isPrimary&&e.pointerType==='touch'){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()}},{signal:FIM.signal,capture:true,passive:false});
+/* um dedo só: com a moeda na mão, o segundo dedo não troca aposta, lado nem carta. Vale pra todas as mesas e lutas. O dedo é contado aqui, sem isPrimary: se o iPhone engolir o fim de um toque, o próximo não fica preso */
+{let dedo=null;const O={signal:FIM.signal,capture:true,passive:false},livra=e=>{if(!e.touches.length)dedo=null};
+ for(const n of['pointerdown','pointermove','pointerup','pointercancel'])window.addEventListener(n,e=>{if(e.pointerType!=='touch')return;if(n==='pointerdown'&&(dedo===null||e.isPrimary))dedo=e.pointerId;if(dedo!==null&&e.pointerId!==dedo){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();return}if(n==='pointerup'||n==='pointercancel')dedo=null},O);
+ window.addEventListener('touchend',livra,O);window.addEventListener('touchcancel',livra,O);
+ /* toque longo ou duplo no jogo não abre lupa, seleção nem menu do iPhone. Só no canvas do jogo e das mesas, que ouvem o ponteiro; as telas por cima ouvem o clique */
+ window.addEventListener('touchstart',e=>{const q=e.target;if(q===cv||q.closest?.('.aberta'))e.cancelable&&e.preventDefault()},O);
+ for(const n of['selectstart','contextmenu','dragstart'])document.addEventListener(n,e=>e.preventDefault(),O)}
 
 requestAnimationFrame(quadro);return PORTA};
 
