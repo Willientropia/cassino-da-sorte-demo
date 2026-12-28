@@ -14450,12 +14450,14 @@ function abreNova(d){fechaLEI();chefeE(null);S.f='luta';const m=d.mesa,q=D={d,m,
 
 /* A demo: a campanha vai até vencer o Leitão, depois da festa e da carta. O modo livre e o DEBUG da engrenagem são os do jogo completo. */
 const fimDemo=()=>{if(!DEMO||TESTE||run.e.livre||run.e.fase==='fim'||run.e.vencidos<1)return false;run.desistir();return run.e.fase==='fim'};
-let ROSTOS=null;const rostosDemo=()=>ROSTOS||=ORDEM.slice(1).map(n=>{chefeE(n);const c=rosto();chefeE(null);return[n,c]});
-function telaDemo(t){const q=t-S.ch,x=CX(),L=rostosDemo(),n=DEI?6:3,r=DEI?104:128,vao=DEI?132:156,k=back(seg(q,0,.45))||.01;raios(x,H*.25,Math.max(W,H),'255,225,140',.14,18);
+/* retrato de cabeça, chapéu e ombros; o número é a largura do recorte na folha do chefe: menor chega mais perto. Cresce 4x em pixel duro, pra encolher na tela sem entortar os pixels */
+const RECORTE={raspadinha:120,cacaniquel:108,roleta:118,mines:124,crash:108,banca:124},RETRATO=1.05;
+let ROSTOS=null;const rostosDemo=()=>ROSTOS||=ORDEM.slice(1).map(n=>{const a=chefeE(n),o=document.createElement('canvas'),c=document.createElement('canvas'),w=RECORTE[n],h=Math.round(w*RETRATO);o.width=LADO_P;o.height=ALT_P;for(let i=0;i<5;i++)a.passo(.05);pintaChefe(o.getContext('2d',{willReadFrequently:true}),n,a);chefeE(null);c.width=w*4;c.height=h*4;const G=c.getContext('2d');G.imageSmoothingEnabled=false;G.fillStyle=TINTAS[n][5];G.fillRect(0,0,c.width,c.height);G.drawImage(o,(LADO_P-w)/2,ALT_P-h,w,h,0,0,c.width,c.height);return[n,c]});
+function telaDemo(t){const q=t-S.ch,x=CX(),L=rostosDemo(),n=DEI?6:3,topo=H*.27+30,passo=DEI?0:Math.min(196,(H-312-(DEI?0:sobeCel()*.6)-topo)/2),r=DEI?Math.min(148,(W-60)/6-14):Math.min(138,(passo-40)/RETRATO),ra=r*RETRATO,vao=DEI?r+16:Math.max(156,r+18),k=back(seg(q,0,.45))||.01;raios(x,H*.25,Math.max(W,H),'255,225,140',.14,18);
  letra('FIM DA DEMO',x,H*(DEI?.15:.12),DEI?130:100,'#ffe08a',{k,rot:-.02+Math.sin(t*2)*.008});letra('Você quebrou o Leitão!',x,H*(DEI?.3:.2),DEI?46:42,'#fff1d6');letra('No jogo completo, faltam estes seis:',x,H*(DEI?.38:.27),DEI?34:32,'#ffc8a8');
- L.forEach(([m,c],i)=>{const X=x+(i%n-(n-1)/2)*vao,Y=(DEI?H*.55:H*.39)+(i/n|0)*(r+44)+Math.sin(t*2+i)*4,e=back(seg(q,.3+i*.1,.65+i*.1));if(!e)return;g.save();g.translate(X,Y);g.scale(e,e);g.imageSmoothingEnabled=false;g.drawImage(c,-r/2,-r/2,r,r);g.restore();const s=C.chefes[m].split(' ')[m==='crash'?1:0].toUpperCase();letra(m==='banca'?'A BANCA':s,X,Y+r/2+18,28,'#fff1d6')});
+ L.forEach(([m,c],i)=>{const X=x+(i%n-(n-1)/2)*vao,Y=(DEI?H*.57:topo+ra/2+(H-312-(DEI?0:sobeCel()*.6)-topo-passo*2)*.4)+(i/n|0)*passo+Math.sin(t*2+i)*4,e=back(seg(q,.3+i*.1,.65+i*.1));if(!e)return;g.save();g.translate(X,Y);g.scale(e,e);g.fillStyle=NK;g.fillRect(-r/2-6,-ra/2-6,r+12,ra+12);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,-r/2,-ra/2,r,ra);g.restore();const s=C.chefes[m].split(' ')[m==='crash'?1:0].toUpperCase();letra(m==='banca'?'A BANCA':s,X,Y+ra/2+22,28,'#fff1d6')});
  if(q<.9)return;if(DEI){bt('livreD','MODO LIVRE',x-150,H*.86,280,72,'vermelho',50,{pulsa:1});bt('denovo','JOGAR DE NOVO',x+135,H*.86,250,58,'ouro',38);bt('menu','INÍCIO',x+345,H*.86,130,50,'cinza',32)}
- else{bt('livreD','MODO LIVRE',x,H-240,Math.min(420,W-50),88,'vermelho',56,{pulsa:1});bt('denovo','JOGAR DE NOVO',x,H-140,320,62,'ouro',40);bt('menu','INÍCIO',x,H-62-sobeCel()*.6,200,50,'cinza',32)}}
+ else{bt('livreD','MODO LIVRE',x,H-256-sobeCel()*.6,Math.min(420,W-50),88,'vermelho',56,{pulsa:1});bt('denovo','JOGAR DE NOVO',x,H-154-sobeCel()*.6,320,62,'ouro',40);bt('menu','INÍCIO',x,H-62-sobeCel()*.6,200,50,'cinza',32)}}
 
 /* PC deitado, a versão principal: painel fixo à esquerda, o jogo no resto da tela e o deck em leque embaixo. Lógica de 1280 por 720 (ou 800, no Steam Deck).
    O celular em pé usa as versões de jogo.js; quem escolhe é DEI. */
@@ -14928,7 +14930,7 @@ function chefeTeste(m){runTeste(m);run.escolherMesa(S.esc);vaiCena('duelo','ofer
 function dinheiroTeste(){if(!TESTE||!run||tela?.ocupada||run.e.mesa?.aberta)return SOM.nao();run.mover(run.e.saldo*9);S.saldo=null;S.mostra=run.e.saldo;tela?.atualiza?.(run.situacao());salva();SOM.moeda()}
 
 /* A versão que aparece na engrenagem. Suba o número e a data a cada atualização que vai pro ar: montar-site.js para se o jogo mudou e o número não. */
-const VERSAO=['1.12','27/12/2026 às 20:55'];
+const VERSAO=['1.13','27/12/2026 às 21:45'];
 
 /* Configurações: um ícone só, por cima de qualquer tela, com volume, sair da mesa e a opção de raspar com um clique. É HTML pra ficar acima das mesas e funcionar com teclado.
    OPC vale pra todas as telas: window.__opc = { vol, volMusica, volEfeitos: 0..1, umClique }. As mesas recebem a opção em ENTRADA.umClique(). */
