@@ -8309,7 +8309,7 @@ addEventListener('keydown',e=>{if(!['Enter',' ','ArrowLeft','ArrowRight','1','2'
 window.__luta={BOT,JOGO,D:()=>D,S,lor:()=>lor,escolhe,M,estica,meio,faixa};
 
 
-requestAnimationFrame(quadro);return{fio:()=>1-(Math.min(D.s.ela,D.s.voce)-1)/4,fecha(){FIM.abort();try{AC?.close()}catch(e){}}}};
+requestAnimationFrame(quadro);return{fio:()=>1-(Math.min(D.s.ela,D.s.voce)-1)/4,comeca(){JOGO.acao('apostar')},fecha(){FIM.abort();try{AC?.close()}catch(e){}}}};
 
 </script>
 <script>/* luta-roleta */
@@ -9071,7 +9071,7 @@ addEventListener('keydown',e=>{if(!['Enter',' '].includes(e.key)||e.repeat)retur
 window.__luta={BOT,JOGO,D:()=>D,S,chefe:()=>lua,M,faixa};
 
 
-requestAnimationFrame(quadro);return{fio:()=>1-(Math.min(D.s.lua,D.s.velas)-1)/3,fecha(){FIM.abort();try{AC?.close()}catch(e){}}}};
+requestAnimationFrame(quadro);return{fio:()=>1-(Math.min(D.s.lua,D.s.velas)-1)/3,comeca(){JOGO.acao('apostar')},fecha(){FIM.abort();try{AC?.close()}catch(e){}}}};
 
 </script>
 <script>/* luta-cacaniquel */
@@ -10023,7 +10023,7 @@ try{const J=JSON.parse(localStorage.getItem(CHAVE));if(J&&J.v===1){comeca(J);S.e
 window.LUTA={BOT,JOGO,S,bar,BM,bola,K:()=>K};
 
 
-requestAnimationFrame(quadro);return{fio:()=>S.J?Math.max((3-S.J.d)/2,1-(S.J.s-1)/5):0,fecha(){FIM.abort();try{AC?.close()}catch(e){}}}};
+requestAnimationFrame(quadro);return{fio:()=>S.J?Math.max((3-S.J.d)/2,1-(S.J.s-1)/5):0,comeca(){JOGO.acao('apostar')},fecha(){FIM.abort();try{AC?.close()}catch(e){}}}};
 
 </script>
 <script>/* luta-crash */
@@ -10951,7 +10951,7 @@ try{const J=JSON.parse(localStorage.getItem(CHAVE));if(J&&J.v===1){if(J.fase==='
 window.LUTA={BOT,JOGO,S,vez:()=>vezDela(),bar:vega,BM:VM,cartoes,K:()=>K};
 
 
-requestAnimationFrame(quadro);return{fio:()=>S.J?1-(Math.min(S.J.d,S.J.s)-1)/3:0,fecha(){FIM.abort();try{AC?.close()}catch(e){}}}};
+requestAnimationFrame(quadro);return{fio:()=>S.J?1-(Math.min(S.J.d,S.J.s)-1)/3:0,comeca(){JOGO.acao('apostar')},fecha(){FIM.abort();try{AC?.close()}catch(e){}}}};
 
 </script>
 <script>/* luta-mines */
@@ -11996,7 +11996,7 @@ addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') { if (!e.
 Object.defineProperty(window, '__bT', { configurable: true, get: () => ({ s, V, BOT, aperta, acao: JOGO.acao, tonho, luta, Luta, cel, Mesa, K, get Q() { return Q; } }) });
 
 
-requestAnimationFrame(quadro);return{fio:()=>1-clamp(s?s.cofre/s.c.cofre:1,0,1),fecha(){FIM.abort();try{AC?.close()}catch(e){}}}};
+requestAnimationFrame(quadro);return{fio:()=>1-clamp(s?s.cofre/s.c.cofre:1,0,1),comeca(){JOGO.acao('comeca')},fecha(){FIM.abort();try{AC?.close()}catch(e){}}}};
 
 </script>
 <script>/* luta-banca */
@@ -12917,7 +12917,7 @@ function desenha(g) {
 P.comeca(); PORTA = { S, P, ban, entrar };
 }
 
-window.__final=PORTA;return{fio:()=>Math.max(PORTA.S.D.voce,PORTA.S.D.ela)/2,fecha(){FIM.abort();Pix.Som.fecha()}}};
+window.__final=PORTA;return{fio:()=>Math.max(PORTA.S.D.voce,PORTA.S.D.ela)/2,comeca(){PORTA.entrar()},fecha(){FIM.abort();Pix.Som.fecha()}}};
 
 </script>
 <script>/* luva */
@@ -14446,6 +14446,7 @@ function abreNova(d){fechaLEI();chefeE(null);S.f='luta';const m=d.mesa,q=D={d,m,
  LEI.t=MesasRun[NOVAS[m]]({canvas:c,limpo:/cacaniquel|crash/.test(m),semSom:true,sons,mudo:()=>mudo,parado:()=>MENU.aberto,
   campanha:{...d.conf,semente:d.semente,chance:d.chance,aposta:d.aposta,premio:d.premio,dinheiro:run.e.saldo,le:()=>d.g||null,guarda(v){if(E.duelo!==d)return;d.g=v;if(m==='mines'){const s=JSON.parse(v).saldo;if(s!==run.e.saldo)run.mover(s-run.e.saldo)}salva()}},
   ao(o){if(o.tipo==='venceu')ganhou();else if(o.tipo==='perdeu')perdeu();else if(o.tipo==='fim'&&vale())acaba()}});
+ /* as regras já foram lidas e a aposta já saiu: a luta começa sem outro botão */if(C.chefeVem&&!TESTE&&!d.g)setTimeout(()=>{if(vale()&&!d.g)LEI.t.comeca?.()},500);
  c.focus({preventScroll:true})}
 
 /* A demo: a campanha vai até vencer o Leitão, depois da festa e da carta. O modo livre e o DEBUG da engrenagem são os do jogo completo. */
@@ -14679,7 +14680,7 @@ function botaoChefe(x,y,w,h){if(!run||run.e.livre||!/^(mesa|caminho)$/.test(S.ce
 function cuidaChefe(){if(CHB_.el&&!CHB_.el.hidden&&agora-CHB_.q>.2)CHB_.el.hidden=true}
 /* da mesa direto pra oferta do duelo. Recusar volta pra onde estava */
 /* do caminho, ou de uma mesa já vencida, primeiro senta na mesa do chefe */
-function desafiaChefe(){let V=regra();if(!V?.meta?.batida||MENU.aberto||VEM.on)return SOM.nao();if(tela?.ocupada||run.e.mesa?.aberta)return avisoT('TERMINE A JOGADA');/* na demo ele vem até a mesa, com a conversa e as regras */if(C.chefeVem&&!TESTE&&VEM_F[V.chefe?.mesa]){run.e.calma=false;if(S.cena==='caminho'){S.esc=V.chefe.mesa;entraMesa()}return}if(!V.chefe?.pode&&/^(rota|mesa)$/.test(run.e.fase)){const m=V.chefe.mesa;run.escolherMesa(run.e.mesas.includes(m)?m:run.e.mesas[run.e.mesas.length-1]);V=regra()}if(!V.chefe?.pode)return SOM.nao();Sons.toca('confirma');fechaTela();salva();vaiCena('duelo','oferta');chefeE(V.chefe.mesa);/* o Leitão guarda a fala pra luta */if(V.chefe.mesa!=='caraoucoroa')falaC('entrada')}
+function desafiaChefe(){let V=regra();if(!V?.meta?.batida||MENU.aberto||VEM.on)return SOM.nao();if(tela?.ocupada||run.e.mesa?.aberta)return avisoT('TERMINE A JOGADA');/* ele vem até a mesa, com a conversa e as regras */if(C.chefeVem&&!TESTE&&VEM_F[V.chefe?.mesa]){run.e.calma=false;VEM.chama();if(S.cena==='caminho'){const m=V.chefe.mesa;S.esc=run.e.mesas.includes(m)?m:run.e.mesas.at(-1);entraMesa()}return}if(!V.chefe?.pode&&/^(rota|mesa)$/.test(run.e.fase)){const m=V.chefe.mesa;run.escolherMesa(run.e.mesas.includes(m)?m:run.e.mesas[run.e.mesas.length-1]);V=regra()}if(!V.chefe?.pode)return SOM.nao();Sons.toca('confirma');fechaTela();salva();vaiCena('duelo','oferta');chefeE(V.chefe.mesa);/* o Leitão guarda a fala pra luta */if(V.chefe.mesa!=='caraoucoroa')falaC('entrada')}
 /* embaixo da loja: o que acontece quando ela fecha, dito antes */
 function rodapeLoja(x,y,w,h){const e=run.e,V=regra(),vi=e.loja?.motivo==='vitoria';if(!V)return;bt('jogar',vi?'PRÓXIMA MESA':'PRÓXIMA NOITE',x,y,w,h,'verde',h*.66,{pulsa:!S.sel,icone:I_LUA});const s=vi?'AINDA RESTAM '+V.noite.restam+' JOGADAS HOJE':'A APOSTA MÍNIMA SOBE PRA '+din(V.minima.proxima);if(DEI)letra(s,x,y-h/2-20,25,vi?'#c8ffb8':'#ffc8b0');else if(t_loja()<4.2)letra(s,x,y-h/2-14,24,vi?'#c8ffb8':'#ffc8b0');
  /* o que entrou de dinheiro ao abrir */const f=agora-S.ch;(S.linhas||[]).forEach(([n,v],i)=>{const a=.5+i*.3;if(f<a||f>a+3.4)return;const k=back(seg(f,a,a+.2))*(1-seg(f,a+3.1,a+3.4));letra(n+' '+(v>0?'+':'-')+din(Math.abs(v)),DEI?250:W/2,DEI?206+i*30:122+i*28,30,v>0?'#a8ff9a':'#ff9a8a',{k})})}
@@ -14711,7 +14712,7 @@ const ABERTURA=(()=>{const FRASE='A casa ~SEMPRE~ ganha.',PL_=Fala.plano(FRASE,{
 /* a demo (campanha/demo.html) é este mesmo jogo com window.__DEMO: a campanha acaba no primeiro chefe. Ver demo.js */
 const DEMO=!!window.__DEMO;
 const C=CFG_RUN,CHAVE=DEMO?'cassino-demo-1':'cassino-campanha-1',palco=document.getElementById('palco');
-/* o chefe vem sozinho quando a meta bate (chefe-vem.js). Por enquanto, só na demo */C.chefeVem=DEMO;
+/* o chefe vem sozinho quando a meta bate (chefe-vem.js). Vale na demo e no jogo completo */C.chefeVem=true;
 const REGRAS={familias:C.familias,forca:Object.fromEntries(Object.entries(C.raridades).map(([k,v])=>[k,v.forca])),cartas:Object.fromEntries(C.cartas.map(x=>[x.s,[x.f,x.r,x.vida||0]])),reacoes:C.reacoes,combo:C.combo};
 const zero=()=>({v:1,perfil:Run.Perfil.novo(),run:null,livre:null,duelo:null,resumo:null});let E=zero(),run=null,tela=null,aberta='';
 const S={cena:'inicio',f:null,ch:0,k:{},esc:null,cn:'caraoucoroa',vira:1,cx:0,cy:0,ce:1,cr:0,mostra:0,saldo:null,pulos:{},sel:null,rol:0,vel:0,novas:{},abrindo:null,moeda:null,chb:480,arr:null};
@@ -14930,7 +14931,7 @@ function chefeTeste(m){runTeste(m);run.escolherMesa(S.esc);vaiCena('duelo','ofer
 function dinheiroTeste(){if(!TESTE||!run||tela?.ocupada||run.e.mesa?.aberta)return SOM.nao();run.mover(run.e.saldo*9);S.saldo=null;S.mostra=run.e.saldo;tela?.atualiza?.(run.situacao());salva();SOM.moeda()}
 
 /* A versão que aparece na engrenagem. Suba o número e a data a cada atualização que vai pro ar: montar-site.js para se o jogo mudou e o número não. */
-const VERSAO=['1.13','27/12/2026 às 21:45'];
+const VERSAO=['1.14','28/12/2026 às 18:10'];
 
 /* Configurações: um ícone só, por cima de qualquer tela, com volume, sair da mesa e a opção de raspar com um clique. É HTML pra ficar acima das mesas e funcionar com teclado.
    OPC vale pra todas as telas: window.__opc = { vol, volMusica, volEfeitos: 0..1, umClique }. As mesas recebem a opção em ENTRADA.umClique(). */
@@ -15040,21 +15041,53 @@ const MINHAS=(()=>{const q=document.createElement('canvas'),G=q.getContext('2d')
 function botaoCartas(){if(!run||run.e.livre||S.abrindo||!(aberta==='pacote'||!tela&&(S.cena==='loja'||S.cena==='caminho')))return;const n=run.e.equipadas.length+outras().length;if(DEI)bt('cartas','CARTAS '+n,W-134,36,134,40,'ouro',30);else if(S.cena==='loja'&&!tela&&abaS())bt('cartas','VER TODAS',W-78,200,128,32,'ouro',26)}
 
 /* O chefe vem sozinho: bateu a meta, a mesa escurece, ele chega, fala, mostra as regras e a luta começa. Não tem recusa nem ficha pra arrastar: a aposta já está valendo.
-   Liga com C.chefeVem (hoje só na demo; pra ligar no jogo completo, ver jogo.js, e dar falas e regras aos outros chefes em VEM_F).
+   Liga com C.chefeVem (jogo.js). As falas e as regras de cada um ficam em VEM_F; do = 'DO' ou 'DA' no título. A Banca vem em qualquer mesa.
    Perdeu, ele só volta depois de mais uma jogada com a meta batida (run.e.calma, no motor). E.visto conta os encontros, e passa de uma run pra outra. */
 const VEM_F={caraoucoroa:{nome:'LEITÃO',
  primeira:['Ei. Quem é *você*?','Ganhando dinheiro na mesa do meu *avô*?','Senta. Agora é *comigo*.'],
  segunda:['Então nos *encontramos* de novo.','Trouxe mais dinheiro pra *mim*?'],
  outras:[['Você de *novo*.','Já mandei separar sua *cadeira*.'],['Olha quem *voltou*.','Meu avô ia gostar de *você*.'],['De novo com o *bolso* cheio?','Eu resolvo *isso*.']],
  entrada:'Moeda na *mesa*. Vamos.',
- regras:[['#ffe08a','20 MOEDAS NA MESA','Umas são suas. O resto é do Leitão.'],['#8ad0ff','ESCOLHA CARA OU COROA','Acertou, pega moedas dele. Errou, ele pega suas.'],['#ffb06a','O LEITÃO APRONTA','Entre uma jogada e outra, ele inventa moda.'],['#ffffff','QUEM FICAR SEM MOEDA PERDE','Pegue todas as dele e você vence.']]}};
+ regras:[['#ffe08a','20 MOEDAS NA MESA','Umas são suas. O resto é do Leitão.'],['#8ad0ff','ESCOLHA CARA OU COROA','Acertou, pega moedas dele. Errou, ele pega suas.'],['#ffb06a','O LEITÃO APRONTA','Entre uma jogada e outra, ele inventa moda.'],['#ffffff','QUEM FICAR SEM MOEDA PERDE','Pegue todas as dele e você vence.']]},
+raspadinha:{nome:'LOROTA',do:'DA',
+ primeira:['Menino, me *contaram* de você!','Quebrou o porco e veio *raspar* logo aqui?','Agora quem raspa sou *eu*.'],
+ segunda:['Ih, olha quem *voltou*!','Já contei pra *todo mundo* que você perdeu.'],
+ outras:[['Você de *novo*?','Assim eu fico sem *assunto*!'],['Eu *sabia* que você vinha.','Quem espalhou fui *eu*.'],['Trouxe mais dinheiro?','Que *fofo*!']],
+ regras:[['#ffe08a','DEZ PENAS EM JOGO','Umas são suas. O resto é da Lorota.'],['#8ad0ff','ESCOLHA UMA CARTELA E RASPE','Três trevos: pega penas dela. Três Lorotas: ela pega.'],['#ffb06a','A LOROTA SE METE','Ela bica, embaralha e palpita.'],['#ffffff','QUEM FICAR SEM PENA PERDE','Pegue todas as dela e você vence.']]},
+cacaniquel:{nome:'BARÃO',do:'DO',
+ primeira:['Hum. Você *puxou* bastante a minha alavanca.','Eu engulo *fichas*. E quem joga com elas.','Sente. A *máquina* está quente.'],
+ segunda:['*Voltou*, então.','A sua última ficha estava *deliciosa*.'],
+ outras:[['De *novo* com fome de prêmio?','Eu também estou com *fome*.'],['Limpei a cartola pra *você*.','Tem *espaço* de sobra.'],['Persistente.','Eu *gosto* de sobremesa.']],
+ regras:[['#ffe08a','TIRE AS FICHAS DA CARTOLA','Trinca tira ficha dele. Erro custa ficha sua.'],['#8ad0ff','ESCOLHA COMO PUXAR','A chance e o preço aparecem em cada opção.'],['#ffb06a','O BARÃO APRONTA','A língua dele alcança a alavanca e os rolos.'],['#ffffff','QUEM FICAR SEM FICHA PERDE','Esvazie a cartola e você vence.']]},
+roleta:{nome:'MINGUANTE',do:'DO',
+ primeira:['*Boa noite*. Eu já estava te vendo lá de cima.','Três chefes *caíram*. Que coragem.','Quando a última vela apagar, você é *meu*.'],
+ segunda:['A noite *volta*. Você também.','Acendi as *velas* de novo, só pra você.'],
+ outras:[['Outra *volta*?','A bola estava com *saudade*.'],['Você insiste em ficar no *escuro*.','Eu *aprecio* isso.'],['Toda lua *mingua*.','Hoje mingua a sua *sorte*.']],
+ regras:[['#ffe08a','PONHA TRÊS FICHAS NA RODA','Cada ficha toma três casas. Ele toma as dele.'],['#8ad0ff','GIRE A BOLA','Casa sua: a lua perde uma fase. Dele: apaga uma vela.'],['#ffb06a','O MINGUANTE SOPRA E PUXA','A bola pode andar mais um pouco.'],['#ffffff','QUATRO FASES CONTRA QUATRO VELAS','Apague a lua antes das suas velas.']]},
+mines:{nome:'TONHO',do:'DO',
+ primeira:['Ôpa! Ocê tá mexendo na *minha* mina, sô?','Esse ouro tem *dono*. E o dono tem *dinamite*.','Bora ver quem sai daqui *inteiro*.'],
+ segunda:['Uai, ocê ainda tá *vivo*?','Enchi o cofre de novo com o *seu* dinheiro.'],
+ outras:[['Eita, voltou de *novo*!','Já acendi o *pavio*.'],['Ocê gosta de *barulho*, né?','Eu *também*, sô!'],['Trouxe *capacete* dessa vez?','Vai *precisar*, uai.']],
+ regras:[['#ffe08a','ESVAZIE O COFRE DO TONHO','Cada rodada custa '+'{aposta}'+'.'],['#8ad0ff','CAVE E GUARDE QUANDO QUISER','Cada gema aumenta o prêmio, que sai do cofre.'],['#ffb06a','MINA LEVA A APOSTA','A bomba do Tonho leva a aposta e mais um pouco.'],['#ffffff','COFRE VAZIO, VOCÊ VENCE','Se o dinheiro da luta acabar antes, ele vence.']]},
+crash:{nome:'VEGA',do:'DA',
+ primeira:['Aqui é a comandante *Vega*. Identifique-se.','Subiu demais pra quem não tem *asa*.','Vamos ver quem *pisca* primeiro.'],
+ segunda:['Radar confirma: é *você* de novo.','Consertei a nave. Não foi *difícil*.'],
+ outras:[['Pedindo *pouso* outra vez?','Permissão *negada*.'],['Você cai e *sobe*.','Quase um *gato*.'],['Motores prontos.','Dessa vez eu *não* espero.']],
+ regras:[['#ffe08a','SAQUE MAIS ALTO QUE A VEGA','Segure pra subir. Solte pra sacar.'],['#8ad0ff','A NAVE DELA SOBE ESCONDIDA','Quem sacar mais alto ganha o voo. Empate é seu.'],['#ffb06a','EXPLODIU, PERDEU O VOO','Quanto mais alto, maior o risco.'],['#ffffff','QUEBRE OS VIDROS DA NAVE DELA','Perca todas as suas naves e ela vence.']]},
+banca:{nome:'BANCA',do:'DA',
+ primeira:['Seis mesas. Seis *derrotas*. Todas minhas.','Você jogou contra a sorte. A sorte sou *eu*.','A casa sempre *ganha*.'],
+ segunda:['A casa *lembra* de você.','E a casa *cobra*.'],
+ outras:[['Eu tenho *todas* as noites.','Você tem só *esta*.'],['O contrato continua *aberto*.','*Assine* de novo.'],['Outra vez.','O final é o *mesmo*.']],
+ regras:[['#ffe08a','MELHOR DE CINCO','Quem fizer três pontos leva o cassino.'],['#8ad0ff','CADA PONTO É NUMA MESA','São as seis que você já conhece, sem repetir.'],['#ffb06a','A BANCA ESCOLHE A MESA','O que parar no centro é o próximo jogo.'],['#ffffff','A LUTA FINAL','Vença e o cassino é seu.']]}};
 const VEM=(()=>{const q=document.createElement('canvas'),G=q.getContext('2d');q.id='vem';q.tabIndex=0;q.setAttribute('role','button');q.style.cssText='z-index:5;display:none;touch-action:none';palco.append(q);
  let on=false,m=null,f='',t=0,ult=0,ini=0,espera=0,falas=[],n=0,bate=0,bot=null,d=null,travou=null,tremeu=0;
  const vai=x=>{f=x;ini=t},solta=()=>{if(travou){travou.style.pointerEvents='';travou=null}};
- /* a mesa parou com a meta batida? */const hora=()=>C.chefeVem&&!TESTE&&!on&&run&&!run.e.livre&&!run.e.calma&&S.cena==='mesa'&&tela&&aberta===run.e.mesa?.nome&&!run.e.mesa.aberta&&!tela.ocupada&&!MENU.aberto&&VEM_F[aberta]&&run.ver().chefe?.pode;
- function cuida(dt){if(on)return;if(!hora()){espera=0;solta();return}if(!travou){travou=tela._el;travou.style.pointerEvents='none';cv.focus({preventScroll:true})}if((espera+=dt)>.7)abre(aberta)}
- function abre(nome){m=nome;d=run.duelo();if(!d)return;const F=VEM_F[m],v=E.visto?.[m]||0;falas=v===0?F.primeira:v===1?F.segunda:F.outras[(v-2)%F.outras.length];on=true;t=0;ult=0;n=0;bate=0;tremeu=0;espera=0;bot=null;vai('sente');q.style.display='block';q.setAttribute('aria-label','O chefe chegou. Toque pra continuar');q.focus({preventScroll:true});Sons.cala?.(.5);requestAnimationFrame(quadroV)}
- function chega(){chefeE(m);CHF.k=0;CHF.sil=1;CHF.a.toca('parado');CHF.a.cala?.();n=-1;tremeu=16;Sons.evento('entrada',{chefe:QUEM_S[m]});vai('chega')}
+ let forca=false;/* do segundo chefe em diante, entrar já rico não traz o chefe na hora: joga-se ao menos uma vez na mesa, a não ser que a pessoa o tenha chamado */
+ const chefeDe=()=>run.ver().chefe?.mesa;
+ /* a mesa parou com a meta batida? */const hora=()=>C.chefeVem&&!TESTE&&!on&&run&&!run.e.livre&&!run.e.calma&&S.cena==='mesa'&&tela&&aberta===run.e.mesa?.nome&&!run.e.mesa.aberta&&!tela.ocupada&&!MENU.aberto&&VEM_F[chefeDe()]&&(DEMO||run.e.mesa.usadas>0||forca)&&run.ver().chefe?.pode;
+ function cuida(dt){if(on)return;if(!hora()){espera=0;solta();return}if(!travou){travou=tela._el;travou.style.pointerEvents='none';cv.focus({preventScroll:true})}if((espera+=dt)>.7)abre(chefeDe())}
+ function abre(nome){m=nome;d=run.duelo();if(!d)return;const F=VEM_F[m],v=E.visto?.[m]||0;falas=v===0?F.primeira:v===1?F.segunda:F.outras[(v-2)%F.outras.length];on=true;t=0;ult=0;n=0;bate=0;tremeu=0;espera=0;forca=false;bot=null;vai('sente');q.style.display='block';q.setAttribute('aria-label','O chefe chegou. Toque pra continuar');q.focus({preventScroll:true});Sons.cala?.(.5);requestAnimationFrame(quadroV)}
+ function chega(){chefeE(m);CHF.k=0;CHF.sil=1;CHF.a.toca?.('parado');CHF.a.cala?.();n=-1;tremeu=16;Sons.evento('entrada',{chefe:QUEM_S[m]});vai('chega')}
  function diz(){n++;CHF.a.diz?CHF.a.diz(falas[n]):CHF.a.dita={texto:falas[n],n:0,t:0};guardaF=CHF.a.dita;vai('fala')}
  let guardaF=null;
  function toque(x,y){if(f==='sente'){if(t-ini>1.2)chega()}else if(f==='fala'){const p=Fala.plano(guardaF.texto);if((guardaF.rt||0)<p.fim){guardaF.rt=p.fim;return}SOM.clique();if(n+1<falas.length)diz();else{CHF.a.cala?.();vai('regras');Sons.toca('carta_pousa')}}else if(f==='regras'&&bot&&(x==null||x>=bot.x&&x<=bot.x+bot.w&&y>=bot.y&&y<=bot.y+bot.h)&&t-ini>.5)entendi()}
@@ -15071,14 +15104,14 @@ const VEM=(()=>{const q=document.createElement('canvas'),G=q.getContext('2d');q.
   g.fillStyle=NK;g.fillRect(-40,base-4,W+80,H);g.fillStyle='#7a1a2c';g.fillRect(-40,base+2,W+80,10);g.fillStyle='#4a0f1e';g.fillRect(-40,base+12,W+80,H);
   if(f==='chega'){const k=back(seg(e,1.2,1.5));if(k>0)letra(VEM_F[m].nome,x,base+(H-base)*.45,DEI?110:104,'#ffe08a',{k,rot:-.02});if(e>1.2&&tremeu<1&&bate<99){bate=99;tremeu=14;Sons.toca('carimbo_venceu',{v:.7})}if(e>2.7)diz();return}
   const w=DEI?620:W-36;balaoF({x:x-w/2,y:base+30,w,h:DEI?120:170,tam:DEI?22:20});if((guardaF.rt||0)>=Fala.plano(guardaF.texto).fim){g.globalAlpha=.65+.35*Math.sin(t*5);letra(DEI?'CLIQUE PRA CONTINUAR':'TOQUE PRA CONTINUAR',x,H-(DEI?34:70),DEI?30:34,'#ffd8a8');g.globalAlpha=1}}
- function regras_(e){const x=W/2,F=VEM_F[m],y0=DEI?64:Math.max(84,H*.09),fica=run.e.saldo-d.aposta,volta=fica>=run.ver().meta.valor?'Jogue mais uma e ele volta':'Bata a meta de novo e ele volta';raios(x,y0,Math.max(W,H),'255,120,90',.1,18);
-  letra(DEI?'DESAFIO DO '+F.nome:'DESAFIO',x,y0,DEI?92:100,'#ffe08a',{k:back(seg(e,0,.35))||.01,rot:-.02});if(!DEI)letra('DO '+F.nome,x,y0+66,60,'#ffe08a',{k:back(seg(e,.05,.4))||.01,rot:-.02});
-  const l=F.regras,a0=DEI?158:y0+138,alt=DEI?84:Math.min(92,(H-a0-390)/4),cw=Math.min(500,W/2-50);l.forEach((r,i)=>{const a=seg(e,.2+i*.09,.45+i*.09);if(a<=0)return;const X=DEI?x+(i%2?40:-cw-10):26,Y=a0+(DEI?(i/2|0):i)*alt,w=DEI?cw-10:W-52;g.save();g.globalAlpha=a;g.translate((1-ease(a))*-30,0);letra(r[1],X,Y,cabe(r[1],DEI?37:38,w,LETRA_T),r[0],{al:'left'});letra(r[2],X,Y+32,cabe(r[2],28,w,LETRA_T),'#fff1d6',{al:'left'});g.restore()});
-  /* o que está valendo */const yv=DEI?H-(H-a0-alt*2)/2-68:H-(H-a0-alt*4)/2-62,k=back(seg(e,.65,.95));if(k>0){letra('JÁ ESTÁ VALENDO '+din(d.aposta)+' SEU',x,yv-(DEI?92:92),DEI?44:cabe('JÁ ESTÁ VALENDO '+din(d.aposta)+' SEU',44,W-40,LETRA_T),'#ffffff',{k});const w=DEI?400:(W-44)/2,h=DEI?122:128;[[-1,'VENCEU','+'+din(d.premio-d.aposta),'E ganha uma carta rara','#17562c','#a8ff9a'],[1,'PERDEU','-'+din(d.aposta),volta,'#6a1424','#ff9a90']].forEach(([s,a,b,c,fu,cor])=>{const X=x+s*(w/2+6);g.save();g.translate(X,yv);g.scale(k,k);placa(-w/2,-h/2,w,h,fu,{borda:cor});letra(a,0,-38,32,'#fff1d6');texto(b,0,0,cabe(b,DEI?32:28,w-30),cor,{borda:'#12040c'});letra(c,0,40,cabe(c,26,w-26,LETRA_T),'#fff1d6');g.restore()})}
+ function regras_(e){const x=W/2,F=VEM_F[m],y0=DEI?64:Math.max(84,H*.09),ele=F.do==='DA'?'ela':'ele',mina=m==='mines',risco=mina?d.perdeMax:d.aposta,do_='DESAFIO '+(F.do||'DO'),fica=run.e.saldo-risco,volta=fica>=run.ver().meta.valor?'Jogue mais uma e '+ele+' volta':'Bata a meta de novo e '+ele+' volta';raios(x,y0,Math.max(W,H),'255,120,90',.1,18);
+  letra(DEI?do_+' '+F.nome:'DESAFIO',x,y0,DEI?92:100,'#ffe08a',{k:back(seg(e,0,.35))||.01,rot:-.02});if(!DEI)letra((F.do||'DO')+' '+F.nome,x,y0+66,60,'#ffe08a',{k:back(seg(e,.05,.4))||.01,rot:-.02});
+  const l=F.regras,a0=DEI?158:y0+138,alt=DEI?84:Math.min(92,(H-a0-390)/4),cw=Math.min(500,W/2-50);l.forEach((r,i)=>{const a=seg(e,.2+i*.09,.45+i*.09);if(a<=0)return;const X=DEI?x+(i%2?40:-cw-10):26,Y=a0+(DEI?(i/2|0):i)*alt,w=DEI?cw-10:W-52;g.save();g.globalAlpha=a;g.translate((1-ease(a))*-30,0);letra(r[1],X,Y,cabe(r[1],DEI?37:38,w,LETRA_T),r[0],{al:'left'});const r2=r[2].replace('{aposta}',din(d.aposta));letra(r2,X,Y+32,cabe(r2,28,w,LETRA_T),'#fff1d6',{al:'left'});g.restore()});
+  /* o que está valendo */const yv=DEI?H-(H-a0-alt*2)/2-68:H-(H-a0-alt*4)/2-62,k=back(seg(e,.65,.95));if(k>0){const vl=mina?'O COFRE DELE TEM '+din(d.cofre):'JÁ ESTÁ VALENDO '+din(d.aposta)+' SEU';letra(vl,x,yv-92,DEI?44:cabe(vl,44,W-40,LETRA_T),'#ffffff',{k});const w=DEI?400:(W-44)/2,h=DEI?122:128;[[-1,'VENCEU','+'+din(mina?d.cofre:d.premio-d.aposta),m==='banca'?'E o cassino é seu':'E ganha uma carta rara','#17562c','#a8ff9a'],[1,mina?'PERDEU, ATÉ':'PERDEU','-'+din(risco),volta,'#6a1424','#ff9a90']].forEach(([s,a,b,c,fu,cor])=>{const X=x+s*(w/2+6);g.save();g.translate(X,yv);g.scale(k,k);placa(-w/2,-h/2,w,h,fu,{borda:cor});letra(a,0,-38,32,'#fff1d6');texto(b,0,0,cabe(b,DEI?32:28,w-30),cor,{borda:'#12040c'});letra(c,0,40,cabe(c,26,w-26,LETRA_T),'#fff1d6');g.restore()})}
   if(e>.5){const y=H-(DEI?56:86),w=DEI?300:Math.min(400,W-60),h=DEI?66:84;bt('_ent','ENTENDI',x,y,w,h,'vermelho',DEI?48:56,{pulsa:1});BOT.pop();bot={x:x-w/2-8,y:y-h/2-8,w:w+16,h:h+26}}}
  function quadroV(ms){if(!on||FIM.signal.aborted)return;requestAnimationFrame(quadroV);const dt=ult?Math.min(.05,(ms-ult)/1000):0;ult=ms;if(MENU.aberto)return;if(!run||S.cena!=='mesa'){on=false;q.style.display='none';solta();return}t+=dt;if(q.width!==cv.width||q.height!==cv.height){q.width=cv.width;q.height=cv.height}const a=g;g=G;g.setTransform(DP*K,0,0,DP*K,0,0);g.globalAlpha=1;g.imageSmoothingEnabled=false;try{pinta(dt)}finally{g=a}}
  q.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault()});q.addEventListener('click',e=>{e.stopPropagation();if(MENU.aberto)return;const r=q.getBoundingClientRect();toque((e.clientX-r.left)/K,(e.clientY-r.top)/K)});q.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.stopPropagation();e.preventDefault();if(!e.repeat&&!MENU.aberto)toque()}});
- return{cuida,abre,get on(){return on},get f(){return f},toque}})();
+ return{cuida,abre,chama(){forca=true},get on(){return on},get f(){return f},toque}})();
 
 /* Entre a mesa e a loja: a tela FIM DA NOITE, toda noite, diz por que parou de apostar. Na primeira loja da vida (E.tut.loja), a pessoa aprende fazendo: toca numa carta, vê o efeito, compra se quiser, põe uma em uso e sabe que não há pressa.
    É um canvas por cima do pano; só ouve o toque. window.__semAbertura (robôs) pula tudo. */
