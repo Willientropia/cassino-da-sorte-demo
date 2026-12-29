@@ -14996,7 +14996,7 @@ function chefeTeste(m){runTeste(m);run.escolherMesa(S.esc);vaiCena('duelo','ofer
 function dinheiroTeste(){if(!TESTE||!run||tela?.ocupada||run.e.mesa?.aberta)return SOM.nao();run.mover(run.e.saldo*9);S.saldo=null;S.mostra=run.e.saldo;tela?.atualiza?.(run.situacao());salva();SOM.moeda()}
 
 /* A versão que aparece na engrenagem. Suba o número e a data a cada atualização que vai pro ar: montar-site.js para se o jogo mudou e o número não. */
-const VERSAO=['1.19','28/12/2026'];
+const VERSAO=['1.20','28/12/2026'];
 
 /* Configurações: um ícone só, por cima de qualquer tela, com volume, sair da mesa e a opção de raspar com um clique. É HTML pra ficar acima das mesas e funcionar com teclado.
    OPC vale pra todas as telas: window.__opc = { vol, volMusica, volEfeitos: 0..1, umClique }. As mesas recebem a opção em ENTRADA.umClique(). */
@@ -15251,14 +15251,14 @@ const TITULO=(()=>{const SOBE=1.62,MUSICA=1.25;let f=window.__semAbertura&&!wind
   convite(t){if(f!=='espera')return;const s=DEI?'CLIQUE PRA COMEÇAR':'TOQUE PRA COMEÇAR',T=DEI?52:44;g.globalAlpha=.55+.45*Math.sin(t*3.2);letra(s,W/2,H*.5,cabe(s,T,W-50,LETRA_T),'#ffe6a0');g.globalAlpha=1}}})();
 
 /* Nico, o crupiê, recebe a pessoa na primeira run: a meta, as jogadas por noite e o que acontece quando elas ou o dinheiro acabam. Só uma vez (E.tut.inicio), depois do JOGAR e antes do caminho.
-   Textos curtos, só o necessário. window.__semAbertura (robôs) pula; window.__comCrupie religa. O desenho dele é arte/chefes/crupie.js. */
+   Textos curtos, só o necessário. DESLIGADO desde a 1.20: o autor não gostou do desenho e quer escolher o personagem antes. Só abre com window.__comCrupie. O desenho dele é arte/chefes/crupie.js. */
 ELENCO_.crupie=Crupie;TINTAS.crupie=['#1a0c14','#6e2a18','#cc6428','#f4b45e','#fff0cc','#1f7a55'];QUEM_S.crupie='casa';
 const NICO=(()=>{const q=document.createElement('canvas'),G=q.getContext('2d');q.id='nico';q.tabIndex=0;q.setAttribute('role','button');q.style.cssText='z-index:5;display:none;touch-action:none';palco.append(q);
  const FALAS=()=>[['*Boa noite.* Eu sou o Nico, o crupiê.'],['Junte *'+din(run.ver().meta.valor)+'*. O dono da mesa vai querer te *ver*.',meta_],['São *'+run.ver().noite.jogadas+' jogadas* por noite. Cada aposta gasta *uma*.',jogadas_],['Acabaram? Abre a *loja* e vem outra noite. Sem *dinheiro*, a run acaba.',fins_]];
  let on=false,t=0,ult=0,ini=0,n=-1,l=[],guarda=null,som=0;
  /* o caminho, por baixo, continua mexendo no chefe dele: o Nico entra no lugar só na hora de desenhar e sai em seguida */
  let meu=null;const CAMPOS=['nome','a','k','sil','e','tq'],troca_=f=>{const era={};for(const c of CAMPOS)era[c]=CHF[c];Object.assign(CHF,meu,{tq:-1});try{return f()}finally{for(const c of CAMPOS)meu[c]=CHF[c];Object.assign(CHF,era,{tq:-1})}};
- const devia=()=>!E.tut?.inicio&&!run.e.livre&&run.e.noite===1&&run.e.vencidos===0&&run.e.fase==='rota'&&!TESTE&&(!window.__semAbertura||!!window.__comCrupie);
+ const devia=()=>!E.tut?.inicio&&!run.e.livre&&run.e.noite===1&&run.e.vencidos===0&&run.e.fase==='rota'&&!TESTE&&!!window.__comCrupie/* desligado: o autor vai escolher outro personagem */;
  function comeca(){if(on||!devia())return;on=true;t=ult=ini=0;n=-1;som=0;l=FALAS();meu={nome:null,a:null,k:0,sil:0,e:3,tq:-1};troca_(()=>chefeE('crupie'));guarda=null;q.style.display='block';q.setAttribute('aria-label','O crupiê explica o jogo');q.focus({preventScroll:true});requestAnimationFrame(quadroK)}
  function diz(){n++;ini=t;som=0;meu.a.diz(l[n][0]);guarda=meu.a.dita;q.setAttribute('aria-label',l[n][0].replace(/\*/g,'')+' Toque pra continuar');if(n===0)meu.a.faz('chapeu')}
  function fecha(){on=false;q.style.display='none';cv.focus({preventScroll:true})}
