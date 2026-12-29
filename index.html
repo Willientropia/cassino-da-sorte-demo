@@ -5268,12 +5268,12 @@ const barato=()=>{const l=T.filter(q=>existe(q)&&!tem(q)).sort((a,b)=>a.custo-b.
 const PL=()=>[Math.max(10,W/2-280),H-PLH-10,Math.min(W-20,560),PLH],BTP=()=>{const[X,Y,w,h]=PL();return[X+14,Y+h-66,w-28,52]};
 function placaPe(t){const n=S.foco||(S.foco=barato());if(!n)return;const[X,Y,w,h]=PL(),po=pode(n),meu=tem(n),falta=n.custo-PERFIL.moedas;caixa(X,Y,w,h,po?'#ffd88a':meu?n.R.f[2]:'#8a7a90');dizer(n.nome.toUpperCase(),X+20,Y+30,42,n.R.f[3]);if(!meu){moedaE(X+w-62,Y+28,28);dizer(''+n.custo,X+w-42,Y+30,36,po?'#a8fff0':'#ffb0a0')}
  let T_=40,l;for(;;T_--){g.font=`400 ${T_}px ${LT}`;l=quebra(explica(n),w-40);if(l.length<3||T_<25)break}l.slice(0,3).forEach((s,i)=>dizer(s,X+20,Y+(l.length>2?58:66)+i*T_*(l.length>2?.82:.9),l.length>2?Math.min(T_,27):T_,'#fff1d6'));
- const[a,b,c,d]=BTP();if(po){g.fillStyle='#6a3a08';g.fillRect(a,b,c,d);g.fillStyle='#f0b040';g.fillRect(a,b,c,d-6);if(n.carga>0){g.fillStyle='#8af07a';g.fillRect(a,b,c*Math.min(1,n.carga),d-6)}dizer(n.carga>0?'SEGURE...':'SEGURE AQUI PRA COMPRAR',X+w/2,b+d/2-3,36,'#3a1a08','center')}else dizer(meu?'COMPRADA, VALE PRA SEMPRE':falta===1?'FALTA 1 MOEDA':'FALTAM '+falta+' MOEDAS',X+w/2,b+d/2,34,meu?'#9af08a':'#ffb0a0','center')}
-/* na primeira vez: o que é a árvore, segurar pra comprar, e pronto. A pessoa compra de verdade no passo do meio */
+ const[a,b,c,d]=BTP();if(po){g.fillStyle='#6a3a08';g.fillRect(a,b,c,d);g.fillStyle='#f0b040';g.fillRect(a,b,c,d-6);if(n.carga>0){g.fillStyle='#8af07a';g.fillRect(a,b,c*Math.min(1,n.carga),d-6)}dizer(n.carga>0?'SEGURE...':'SEGURE AQUI PRA COMPRAR',X+w/2,b+d/2-3,36,'#3a1a08','center')}else dizer(meu?'COMPRADA':falta===1?'FALTA 1 MOEDA':'FALTAM '+falta+' MOEDAS',X+w/2,b+d/2,34,meu?'#9af08a':'#ffb0a0','center')}
+/* na primeira vez: o que é a árvore, segurar pra comprar. Comprou, acabou */
 const TU={p:ENTRADA.tutorial?0:-1,t:-1,b:null};
 const fimTu=()=>{TU.p=-1;S.parado=agora;avisa({tipo:'tutorial'})};
-function segueTu(){TU.t=agora;TU.b=null;SOM.clique();if(TU.p===0){TU.p=T.some(q=>existe(q)&&pode(q))?1:2;if(TU.p===1)S.foco=T.filter(q=>existe(q)&&pode(q)).sort((a,b)=>a.custo-b.custo)[0]}else fimTu()}
-function tutorial(t){if(TU.p<0)return;if(TU.t<0)TU.t=t;const e=t-TU.t,n=S.foco,w=EP?Math.min(W-24,500):470,ls=[['VOCÊ VOLTA MAIS FORTE','Perder faz parte. Cada run rende moedas, e aqui elas viram melhorias que valem pra sempre.','CONTINUAR'],['SEGURE PRA COMPRAR',EP?'Um toque só mostra o que ela faz. Pra comprar, segure o dedo no botão até encher.':'Passe o mouse pra ver o que ela faz. Pra comprar, segure o clique em cima dela até encher.',''],['É ASSIM QUE SE CRESCE','Quando não der pra comprar mais nada, comece de novo. O que você comprou já vale.','ENTENDI']][TU.p];
+function segueTu(){TU.t=agora;TU.b=null;SOM.clique();if(TU.p===0){if(!T.some(q=>existe(q)&&pode(q)))return fimTu();TU.p=1;S.foco=T.filter(q=>existe(q)&&pode(q)).sort((a,b)=>a.custo-b.custo)[0]}else fimTu()}
+function tutorial(t){if(TU.p<0)return;if(TU.t<0)TU.t=t;const e=t-TU.t,n=S.foco,w=EP?Math.min(W-24,500):470,ls=[['MELHORIAS','Valem em todas as próximas runs.','CONTINUAR'],['COMPRAR',EP?'Segure o botão até encher.':'Segure o clique até encher.','']][TU.p];
  if(TU.p===1&&n&&!tem(n)&&!pode(n))return fimTu();
  const Tm=EP?33:27;g.font=`400 ${Tm}px ${LT}`;const l=quebra(ls[1],w-44),h=66+l.length*Tm*.92+(ls[2]?74:16);let X=W/2-w/2,Y=H/2-h/2;
  /* escurece menos o que interessa */g.fillStyle='rgba(10,2,14,.72)';let z=null;if(TU.p===1&&n?.p){if(EP){const[a,b,c,d]=PL();z=[a-8,b-8,c+16,d+18];Y=b-h-70}else{z=[n.p[0]-50,n.p[1]-50,100,130];X=n.p[0]>W/2?n.p[0]-w-70:n.p[0]+70;X=clamp(X,8,W-w-8);Y=clamp(n.p[1]-h/2,70,H-h-12)}}
@@ -5282,12 +5282,12 @@ function tutorial(t){if(TU.p<0)return;if(TU.t<0)TU.t=t;const e=t-TU.t,n=S.foco,w
  if(ls[2]&&e>.3){const c=260,d=54,a=X+w/2-c/2,b=Y+h-70;g.fillStyle='#6a3a08';g.fillRect(a,b,c,d);g.fillStyle='#f0b040';g.fillRect(a,b,c,d-6);dizer(ls[2],X+w/2,b+d/2-3,38,'#3a1a08','center');TU.b=[a-8,b-8,c+16,d+16];if(M.x>a&&M.x<a+c&&M.y>b&&M.y<b+d)M.mao=true}
  if(TU.p===1&&n?.p&&!S.seg){const q=(t*.8)%1.6,ap=q>.35&&q<1.25,[a,b,c,d]=EP?BTP():[n.p[0]-20,n.p[1]-20,40,40];mao(a+c*(EP?.82:.5)+6,b+d/2+6,1,ap)}}
 const JOGO={ocupado:()=>false,fundo(){},cursor:()=>null,acao(){},tecla(){},
- baixa(){if(TU.p===0||TU.p===2){const b=TU.b;if(b&&M.x>b[0]&&M.x<b[0]+b[2]&&M.y>b[1]&&M.y<b[1]+b[3])segueTu();return}
+ baixa(){if(TU.p===0){const b=TU.b;if(b&&M.x>b[0]&&M.x<b[0]+b[2]&&M.y>b[1]&&M.y<b[1]+b[3])segueTu();return}
   /* em pé, a placa inteira é dela: segurar o botão compra, o resto não faz nada */if(EP){const[X,Y,w,h]=PL();if(M.x>X&&M.x<X+w&&M.y>Y&&M.y<Y+h){const[a,b,c,d]=BTP(),q=S.foco;S.parado=agora;if(q&&!tem(q)&&M.x>a&&M.x<a+c&&M.y>b-6&&M.y<b+d+6){if(pode(q)){S.seg=q;S.dedo=[M.x,M.y];S.som=0}else{q.nega=agora;SOM.nao()}}return}}
   const n=T.find(q=>q.p&&existe(q)&&Math.hypot(M.x-q.p[0],M.y-q.p[1])<36);S.parado=agora;S.dedo=null;if(TU.p===1&&n!==S.foco)return;if(n||!EP)S.foco=n||null;if(!n||tem(n))return;if(!pode(n)){n.nega=agora;SOM.nao();if(livre(n))S.pulo=agora;return}S.seg=n;S.som=0},
  solta(){if(S.seg){if(S.seg.carga<1)S.dica=agora;S.seg=null}},
  desenha(t,dt){madeira();fundo();const [bx,by]=BASE(),X=OX+bx,Y=OY+by,ch=S.cheia>0?seg(t,S.cheia,S.cheia+1.2):0,n=PERFIL.nos.length/T.length;
-  if(S.seg){const q=S.seg;const D=S.dedo||q.p;if(!M.b||Math.hypot(M.x-D[0],M.y-D[1])>(S.dedo?110:60))S.seg=null;else{q.carga+=dt/.62;S.som-=dt;if(S.som<=0){S.som=.07;Sons.toca('arvore_carga',{f:q.carga})}if(Math.random()<dt*26){const [a,b]=topo();S.voa.push({t,x:a+R(-30,30),y:b,n:q})}if(q.carga>=1){compra(q);if(TU.p===1&&tem(q)){TU.p=2;TU.t=agora+1.3;TU.b=null}}}}
+  if(S.seg){const q=S.seg;const D=S.dedo||q.p;if(!M.b||Math.hypot(M.x-D[0],M.y-D[1])>(S.dedo?110:60))S.seg=null;else{q.carga+=dt/.62;S.som-=dt;if(S.som<=0){S.som=.07;Sons.toca('arvore_carga',{f:q.carga})}if(Math.random()<dt*26){const [a,b]=topo();S.voa.push({t,x:a+R(-30,30),y:b,n:q})}if(q.carga>=1){compra(q);if(TU.p===1&&tem(q))fimTu()}}}
   for(const q of T)if(q!==S.seg&&q.carga>0)q.carga=Math.max(0,q.carga-dt*4);
   /* luar e brilho da copa */halo(X,OY+(EP?420:220),EP?420:430,'150,130,255',.10);if(n)halo(X,OY+(EP?440:240),EP?380:460,'255,214,140',.12*n+.2*ch);if(ch)raios(X,OY+(EP?430:240),EP?620:560,'255,226,150',.09*ch,18);
   g.fillStyle='rgba(6,2,12,.5)';g.beginPath();g.ellipse(X+8,Y+62,112,18,0,0,TAU);g.fill();bota(VASO,X-104,Y-22);
@@ -14958,7 +14958,7 @@ function chefeTeste(m){runTeste(m);run.escolherMesa(S.esc);vaiCena('duelo','ofer
 function dinheiroTeste(){if(!TESTE||!run||tela?.ocupada||run.e.mesa?.aberta)return SOM.nao();run.mover(run.e.saldo*9);S.saldo=null;S.mostra=run.e.saldo;tela?.atualiza?.(run.situacao());salva();SOM.moeda()}
 
 /* A versão que aparece na engrenagem. Suba o número e a data a cada atualização que vai pro ar: montar-site.js para se o jogo mudou e o número não. */
-const VERSAO=['1.17','29/12/2026'];
+const VERSAO=['1.18','29/12/2026'];
 
 /* Configurações: um ícone só, por cima de qualquer tela, com volume, sair da mesa e a opção de raspar com um clique. É HTML pra ficar acima das mesas e funcionar com teclado.
    OPC vale pra todas as telas: window.__opc = { vol, volMusica, volEfeitos: 0..1, umClique }. As mesas recebem a opção em ENTRADA.umClique(). */
