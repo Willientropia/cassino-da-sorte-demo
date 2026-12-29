@@ -7291,6 +7291,20 @@ const MINI_L = [mini(['#a8641a', '#e0a03a', '#ffd46a', '#fff4c0'], ['...GG.GG...
   mini(['#8a3040', '#c85a62', '#f09a90', '#ffd8c8'], ['...........', '...PPPPP...', '..PLLLLLP..', '.PLLLLLLLP.', '.PLKLLLKLP.', '.PLKLLLKLP.', '..PLLLLLP..', '...PPPPP...'], { P: '#7a2438', L: '#ffb0a4', K: '#3a0c1c' })];
 const PAPEL_C = Pix.spr(150, 62, b => { b.p('#1a0c16', 0, 0, 150, 62).p('#fff4d8', 1, 1, 148, 60).p('#e8d0a0', 1, 57, 148, 4).p('#e8d0a0', 145, 1, 4, 60); for (let i = 0; i < 37; i++) b.p('#d8b070', 3 + i * 4, 3, 2, 1).p('#d8b070', 3 + i * 4, 55, 2, 1); });
 
+/* punho dele visto de cima, apontando pra direita: manga, punho de arminho e a mão fechada. O outro é o mesmo, espelhado */
+const PUNHO = Pix.spr(76, 44, b => {
+  const cx = (x, y, X, Y, w, h, r) => { const a = Math.abs(x - X) - w + r, c = Math.abs(y - Y) - h + r; return Math.hypot(Math.max(a, 0), Math.max(c, 0)) + Math.min(Math.max(a, c), 0) - r; }, bola = (x, y, X, Y, r) => Math.hypot(x - X, y - Y) - r;
+  const mao_ = (x, y) => Math.min(cx(x, y, 55, 21, 12, 16, 10), ...[0, 1, 2, 3].map(i => bola(x, y, 65 - (i === 0 || i === 3 ? 2.5 : 0), 9.4 + i * 7.6, 5))), dedao = (x, y) => bola(x, y, clamp(x, 48, 58), 35, 4.2), pelo = (x, y) => Math.min(cx(x, y, 37, 21, 6, 15, 4), ...[0, 1, 2, 3, 4].map(i => Math.min(bola(x, y, 31.5, 7 + i * 7, 4.4), bola(x, y, 42.5, 7 + i * 7, 4.4)))), manga = (x, y) => cx(x, y, 10, 21, 24, 13, 2);
+  for (let y = 0; y < 44; y++) for (let x = 0; x < 76; x++) {
+    const d = dedao(x, y), p = pelo(x, y), m = mao_(x, y), n = manga(x, y); let c = null; if (Math.min(d, p, m, n) <= 1.2) c = '#1e1020';
+    if (n <= 0) c = y < 13 ? '#6256a0' : y > 28 ? '#1e1732' : '#30264a';
+    if (m <= 0) { const nos = [0, 1, 2, 3].some(i => bola(x, y, 61.5 - (i === 0 || i === 3 ? 1.5 : 0), 8.4 + i * 7.6, 2) <= 0), risco = x > 62 && [13, 21, 28].includes(y); c = risco ? '#9a3c4c' : nos ? '#ffc8ac' : m > -2.4 && (y > 24 || x > 66) || y > 32 ? '#c8503f' : m > -4 && y < 12 && x < 60 ? '#ffb89c' : y > 28 ? '#dd6650' : '#f0765e'; }
+    if (d > 0 && d <= 1.2 && m <= 0) c = '#9a3c4c'; if (d <= 0) c = y > 36 ? '#c8503f' : y < 33 ? '#ffb89c' : '#f0765e';
+    if (p > 0 && p <= 1.2) c = '#1e1020'; if (p <= 0) c = y > 30 || x > 44 ? '#d8bc98' : '#fff4dc'; if (c) b.p(c, x, y);
+  }
+  for (const [x, y] of [[34, 9], [40, 16], [33, 22], [40, 29], [35, 34]]) b.p('#5e4048', x, y, 2, 3);
+});
+
 /* ---------- medidas ---------- */
 /* PC: chefe à esquerda, a borda da mesa de pé com as moedas, a mesa até a outra ponta. Celular: a mesma coisa deitada: chefe em cima, borda, mesa. */
 const G_ = () => {
@@ -7306,7 +7320,7 @@ const voo = (v, vx, vy, x0, y0) => { const u = Q.r / 221, c = fazVoo(W / u, H / 
 /* ---------- o Leitão e a cena ---------- */
 const PC_ = document.createElement('canvas'); PC_.width = 176; PC_.height = 132; const PG = PC_.getContext('2d');
 let leitao, s = null, sessao = 0;
-const V = { cena: 'inicio', eu: 11, risca: null, modo: null, lado: 0, card: null, letreiro: null, furia: 0, escuro: 0, luz: 0, max: 0, contrato: null, fim: null, dono: Array(20).fill(1).fill(0, 0, 11), pulo: Array(20).fill(-9), monte: [], vapor: 0, regra: 0 };
+const V = { cena: 'inicio', eu: 11, risca: null, modo: null, lado: 0, card: null, letreiro: null, furia: 0, escuro: 0, luz: 0, max: 0, contrato: null, fim: null, dono: Array(20).fill(1).fill(0, 0, 11), pulo: Array(20).fill(-9), monte: [], vapor: 0, regra: 0, socos: null, tranco: -9, forca: 1, empurra: null };
 const novoLeitao = () => new Leitao({ x: 88, y: 118, ao() { } });
 /* três falas por luta: entrada, fúria e fim. A mesa espera: fica na tela o tempo de escrever, mais 1,8 s e 60 ms por letra. Um toque passa, depois de escrita. As falas moram em arte/chefes/leitao.js */
 async function fala(m, hum) { const l = Leitao.falas[m]; leitao.diz(l[Math.random() * l.length | 0], hum); await espera(() => !leitao.dita); await espera(.25); }
@@ -7329,10 +7343,38 @@ async function ganhaMoedas(n) { const a = V.eu; await voaMoedas(n, TESTA, i => c
 async function perdeMoedas(n) { const a = V.eu; await voaMoedas(n, i => casaF(a - 1 - i), CARTOLA, 0, i => { troca(a - 1 - i, 1); toca('ficha', { f: .7 }); }); marca(); }
 const marca = () => { const n = clamp(Math.round((V.eu - s.ini) / (20 - s.ini) * 7), 0, 7); V.max = Math.max(V.max, n); leitao.marcas = [n, V.max, V.luz]; rege('tensao', { q: clamp(Math.abs(V.eu - 10) / 10, 0, 1) }); };
 
+/* as moedas escorregam de verdade: saem da divisa, crescem, correm pela beira da mesa até a ponta de quem ganhou e empurram a fileira dele */
+async function escorrega(b, meu) {
+  const a = V.eu, casa = i => meu ? a + i : a - 1 - i, ponta = meu ? 0 : 19, fora = DEI ? 74 : 64, L = [];
+  for (let i = 0; i < b; i++) { let saiu = 0; const de = casaF(casa(i)), pra = casaF(ponta);
+    const cam = q => { if (!saiu) { saiu = 1; V.dono[casa(i)] = 2; V.pulo[casa(i)] = -9; toca('desliza'); } const z = Math.pow(Math.sin(Math.PI * clamp(q, 0, 1)), .55), u = q * q * (3 - 2 * q), x = lerp(de[0], pra[0], u) + (DEI ? fora * z : 0), y = lerp(de[1], pra[1], u) + (DEI ? 0 : fora * z); if (Math.random() < .5) part({ x: x + R(-10, 10), y: y + R(-10, 10), vida: R(.25, .5), tam: R(3, 6), cor: meu ? '#9aff8a' : '#ff9a8a', tipo: 'luz' }); return [x, y, 1 + (DEI ? 1.6 : 1.9) * z]; };
+    L.push(new Promise(r => VOA.push({ cam, t0: agora + .05 + i * .34, T: 1, tipo: meu ? 1 : 0, tipo2: meu ? 0 : 1, vr: 0, ok: () => { V.empurra = { ini: agora, meu, ate: casa(i) }; troca(casa(i), meu ? 0 : 1); V.pulo[casa(i)] = -9; V.pulo[ponta] = agora; toca('moedas_contam', { f: i / 5 }); treme = Math.max(treme, 5); r(); } }))); }
+  const n = sessao; await Promise.all(L); if (n !== sessao) return new Promise(() => { }); marca();
+}
+/* os punhos dele na mesa. golpes: [quando, qual (0, 1 ou 2 = os dois), força]. Volta no último golpe; eles se recolhem sozinhos */
+async function socos(golpes) {
+  V.socos = { ini: agora, golpes, fim: golpes.at(-1)[0] + .3 }; let a = 0;
+  for (const [q, m, f] of golpes) { await espera(q - a); a = q; toca('baque', { f: .7 + f * .3 }); treme = Math.max(treme, 9 + 9 * f); V.tranco = agora; V.forca = f; for (const k of m === 2 ? [0, 1] : [m]) { const [x, y] = lugarS(k); for (let i = 0; i < 9; i++) { const an = R(0, TAU), v = R(90, 240); part({ x: x + Math.cos(an) * 34, y: y + Math.sin(an) * 34, vx: Math.cos(an) * v, vy: Math.sin(an) * v, g: 0, vida: R(.25, .5), tam: R(7, 13), cresce: 16, cor: '#a8d4f0', tipo: 'fumo' }); } } }
+}
+/* onde cada punho bate: na mesa, entre a borda e o prato */
+const lugarS = k => DEI ? [Q.rx + 142, Q.py + (k ? 158 : -158)] : [k ? W - 66 : 66, Q.ry + 136];
+function punhos(t) {
+  const S = V.socos; if (!S) return; const q = t - S.ini, sai = seg(q, S.fim, S.fim + .28); if (sai >= 1) { V.socos = null; return; } const E = DEI ? 3.2 : 2.7, mesa = () => { g.beginPath(); if (DEI) g.rect(Q.rx + TB + 4, -60, W, H + 120); else g.rect(-60, Q.ry + TB + 4, W + 120, H); g.clip(); };
+  for (const k of [0, 1]) {
+    const meus = S.golpes.filter(z => z[1] === 2 || z[1] === k), prox = meus.find(z => z[0] > q), ult = meus.filter(z => z[0] <= q).at(-1); let h = 0; if (prox) { const a = ult ? ult[0] : 0, u = (q - a) / (prox[0] - a); h = u < .72 ? ease(u / .72) : 1 - Math.pow((u - .72) / .28, 2); } if (sai) h = sai * .6;
+    const vem = ease(seg(q, 0, .22)) * (1 - ease(sai)), bate = ult ? Math.max(0, 1 - (q - ult[0]) / .12) : 0, [x, y] = lugarS(k), rec = (1 - vem) * 260 + h * 18, e = E * (1 + h * .24), X = DEI ? x - rec : x, Y = DEI ? y : y - rec;
+    g.save(); mesa(); g.imageSmoothingEnabled = false; g.fillStyle = `rgba(6,2,12,${.5 - .25 * h})`; g.beginPath(); g.ellipse(X + 6 + h * 26, Y + 10 + h * 40, 17 * E, 17 * E, 0, 0, TAU); g.fill();
+    if (bate) { g.globalAlpha = bate; g.strokeStyle = '#d8f0ff'; g.lineWidth = 6 * bate; g.beginPath(); g.arc(x, y, 56 + (1 - bate) * 44, 0, TAU); g.stroke(); g.globalAlpha = 1; }
+    g.translate(X, Y); if (!DEI) g.rotate(Math.PI / 2); g.scale(e * (1 + bate * .14), e * (k === (DEI ? 1 : 0) ? -1 : 1) * (1 + bate * .14)); g.fillStyle = '#1e1020'; g.fillRect(-300, -14, 246, 28); g.fillStyle = '#30264a'; g.fillRect(-300, -13, 246, 26); g.fillStyle = '#6256a0'; g.fillRect(-300, -13, 246, 5); g.drawImage(PUNHO, -55, -21); g.restore();
+  }
+}
+
 /* ---------- a moeda ---------- */
 /* x, y: onde ela está no prato, a partir do meio, como na run; z: altura. solta: [x, y, escala] quando sai da mesa. tipo 1 = falsa, com "?" até cair */
 const C = { x: 0, y: 0, z: 0, ang: 0, gir: 0, face: 0, tipo: 0, visivel: 0, solta: null, anim: null, bamba: -9, pul: -9, voa: false };
-const ZK = () => EP ? .8 : .62, naTela = () => [Q.px + C.x, Q.py + C.y - C.z * ZK()];
+/* o murro na mesa faz tudo que está em cima pular */
+const pulinho = () => { const q = (agora - V.tranco) / .24; return q > 0 && q < 1 && !C.anim && !C.solta ? 34 * V.forca * Math.sin(q * Math.PI) : 0; };
+const ZK = () => EP ? .8 : .62, naTela = () => [Q.px + C.x, Q.py + C.y - (C.z + pulinho()) * ZK()];
 const anima = (T, f) => { const n = sessao; return new Promise(r => C.anim = { t0: agora, T, f, r: () => n === sessao && r() }); };
 const poe = o => Object.assign(C, { z: 0, ang: 0, gir: 0, solta: null, voa: false }, o);
 const quica = (f = 1) => { toca('moeda_quica', { f }); treme = Math.max(treme, 6 * f); for (let k = 0; k < 6 * f + 2; k++) part({ x: Q.px + C.x + R(-50, 50), y: Q.py + C.y + R(-20, 40), vx: R(-160, 160), vy: R(-180, -20), vida: R(.2, .5), tam: R(3, 6), cor: k % 2 ? '#ffe88a' : '#c88050', tipo: 'luz' }); };
@@ -7360,7 +7402,7 @@ async function lance(e, gesto) {
     leitao.faz('chapeu'); await espera(.3); C.visivel = 1; toca('foguete_salta'); await volta(CARTOLA(), .7, .6, e.sai, 80); C.bamba = agora;
   } else await sobeMoeda(e.antes ?? e.sai, gesto);
   if (e.truque === 'chilique') { /* a moeda mostrou um lado; o murro dele vira pro outro */
-    await mostra(e.antes === e.lado, NOME_L[e.antes] + '...', 1); V.dito = null; if (e.antes === e.lado) leitao.faz('pisa'); else leitao.toca('ri'); await espera(.6); aviso('habilidade', { nome: 'murro', chefe: 'leitao' }); treme = 20;
+    await mostra(e.antes === e.lado, NOME_L[e.antes] + '...', 1); V.dito = null; if (e.antes === e.lado) leitao.faz('pisa'); else leitao.toca('ri'); await espera(.6); leitao.toca('parado'); leitao.faz('pisa'); await socos([[.5, 2, .55], [1.05, 2, 1.1]]); aviso('habilidade', { nome: 'murro', chefe: 'leitao' }); treme = 22;
     await anima(.6, q => { C.z = 150 * 4 * q * (1 - q); C.ang = Math.PI * 3 * ease(q); }); poe({ face: e.sai }); quica(.8); leitao.toca('parado'); leitao.faz(null); await letreiro('BATEU NA MESA E A MOEDA VIROU!', '#ffb0a4', 1.4);
   }
   if (e.falsa) { toca('carta_vira'); await anima(.5, q => { C.ang = TAU * ease(q); if (q > .55) C.tipo = 0; }); C.ang = 0; C.tipo = 0; }
@@ -7388,7 +7430,7 @@ async function vezChefe() {
   const h = s.hab, b = h === 'sacode' ? Luta.treme(s) : Luta.cobra(s); if (s.furia && !V.furia) await furia();
   await letreiro('VEZ DO LEITÃO', '#ffb0a4', .9); aviso('habilidade', { nome: h, chefe: 'leitao' });
   if (h === 'cobranca') {
-    cartaz('COBRANÇA', ['Escolha um lado.', 'Acertou, ele paga ' + b + '.', 'Errou, você paga ' + b + '.'], '#ffc72e'); poeRisco(b); await trazMoeda(0); const r = await pede('cobranca', ['lado:0', 'lado:1']); V.lado = +r.id.slice(5); const e = Luta.chefe(s, V.lado); guarda(); await lance({ ...e, truque: null }, { v: 10, vx: R(-300, 300) }); V.card = null;
+    cartaz('COBRANÇA', ['Escolha um lado.', 'Acertou, ele paga ' + b + '.', 'Errou, você paga ' + b + '.'], '#ffc72e'); poeRisco(b); /* é a mesma moeda que já está na mesa */ if (!C.visivel) await trazMoeda(0); const r = await pede('cobranca', ['lado:0', 'lado:1']); V.lado = +r.id.slice(5); const e = Luta.chefe(s, V.lado); guarda(); await lance({ ...e, truque: null }, { v: 10, vx: R(-300, 300) }); V.card = null;
     await resolve({ ...e, perdeu: b });
   } else if (h === 'falsa') {
     cartaz('MOEDA FALSA', ['Os dois lados são iguais.', 'A próxima vale o dobro.'], '#c890ff'); await someMoeda(); await trazMoeda(1); await espera(1.8); Luta.chefe(s); guarda(); V.card = null;
@@ -7396,8 +7438,8 @@ async function vezChefe() {
     leitao.faz('cochicha'); V.contrato = { ini: agora, r: null }; toca('carta_pega'); const r = await pede('contrato', ['assina', 'recusa']), sim = r.id === 'assina'; V.contrato.r = sim; V.contrato.tr = agora; Luta.chefe(s, sim); guarda();
     toca(sim ? 'carta_encaixa' : 'desliza'); await espera(sim ? 1.05 : .7); V.contrato = null; leitao.faz(null); if (sim) await ganhaMoedas(2); await espera(.3);
   } else {
-    leitao.faz('pisa'); cartaz('CHILIQUE', [b + ' moedas vão escorregar.', 'Pra que lado? Nem ele sabe.'], '#ff7a5a'); poeRisco(b); await espera(1.3); V.balanca = agora; for (let i = 0; i < 6; i++) { await espera(.373); toca('baque', { f: .9 }); treme = 11; } const e = Luta.chefe(s); guarda(); V.balanca = 0; V.card = null; leitao.faz(null); await espera(.3);
-    const a = V.eu, n = e.ok ? 1 : -1; await voaMoedas(b, i => casaF(e.ok ? a + i : a - 1 - i), i => casaF(e.ok ? a + i : a - 1 - i), e.ok ? 1 : 0, i => { troca(e.ok ? a + i : a - 1 - i, e.ok ? 0 : 1); toca('moedas_contam', { f: i / 5 }); }, .14, 40); marca(); aviso(n > 0 ? 'golpe_no_chefe' : 'golpe_no_jogador', { n: 1 }); if (n < 0) leitao.toca('ri'); await letreiro(b + (n > 0 ? ' PRO SEU LADO!' : ' PRO LADO DELE!'), n > 0 ? '#9aff8a' : '#ff9a8a', 1.5); V.risca = null; leitao.toca('parado');
+    leitao.faz('pisa'); cartaz('CHILIQUE', [b + ' moedas vão escorregar.', 'Pra que lado? Nem ele sabe.'], '#ff7a5a'); poeRisco(b); await espera(1.3); V.balanca = agora; await socos([0, 1, 2, 3, 4, 5].map(i => [.373 * (i + 1), i === 5 ? 2 : i % 2, .4 + i * .1])); const e = Luta.chefe(s), n = e.ok ? 1 : -1; guarda(); V.balanca = 0; V.card = null; V.risca = null; leitao.faz(null); V.escuro = .45; await espera(.4);
+    await escorrega(b, e.ok); V.escuro = 0; aviso(n > 0 ? 'golpe_no_chefe' : 'golpe_no_jogador', { n: 1 }); if (n < 0) leitao.toca('ri'); await letreiro(b + (n > 0 ? ' PRO SEU LADO!' : ' PRO LADO DELE!'), n > 0 ? '#9aff8a' : '#ff9a8a', 1.5); V.risca = null; leitao.toca('parado');
   }
   if (s.furia && !V.furia && !s.fim) await furia(); await espera(.25);
 }
@@ -7415,7 +7457,7 @@ async function entrada() {
 }
 async function luta(cont) {
   const n = ++sessao; FILA.length = VOA.length = P.length = 0; PEDE = null; C.anim = null; poe({ x: 0, y: 0, tipo: 0, face: 0, visivel: 0 }); Numeros.limpa();
-  Object.assign(V, { cena: 'luta', modo: null, risca: null, card: null, contrato: null, letreiro: null, dito: null, fim: null, furia: 0, luz: 0, escuro: 0, max: 0, bonk: null, monte: [], balanca: 0 }); s = cont || Luta.nova(); s.ini ??= 11; leitao = novoLeitao(); if (!JG) guarda();
+  Object.assign(V, { cena: 'luta', modo: null, risca: null, card: null, contrato: null, letreiro: null, dito: null, fim: null, furia: 0, luz: 0, escuro: 0, max: 0, bonk: null, monte: [], balanca: 0, socos: null, empurra: null }); s = cont || Luta.nova(); s.ini ??= 11; leitao = novoLeitao(); if (!JG) guarda();
   if (cont && !(s.rodada === 1 && s.fase === 'jogador')) { for (let i = 0; i < 20; i++) V.dono[i] = i < s.eu ? 0 : 1; V.eu = s.eu; V.furia = leitao.furia = s.furia; rege('entrada', { chefe: 'leitao' }); marca(); C.visivel = s.fim ? 0 : 1; await espera(.8); } else await entrada();
   while (n === sessao && !s.fim) { if (s.fase === 'jogador') await vezJogador(); else if (s.fase === 'decide') await decide(); else await vezChefe(); } await final();
 }
@@ -7445,11 +7487,11 @@ function sala(t, dt) {
 }
 /* a borda da mesa, de madeira, com as 20 moedas: a sua ponta e a dele. As que estão em jogo pulam, no verde ou no vermelho */
 function borda(t) {
-  const r = V.risca, sac = V.balanca ? Math.sin((t - V.balanca) * 8.4) * 5 : 0, L = Q.fs * 20, w = Q.fs * .94, B = (a, b, c, d) => DEI ? g.fillRect(Q.rx + b, a, d, c) : g.fillRect(a, Q.ry + b, c, d), T = DEI ? H + 120 : W + 120; g.imageSmoothingEnabled = false;
+  const r = V.risca, bal = V.balanca ? t - V.balanca : 0, sac = Math.sin(bal * 8.4) * Math.min(1, .3 + bal * .4) * Q.fs * .5, em = V.empurra, eq = em ? 1 - ease(seg(t, em.ini, em.ini + .2)) : 0, tz = (t - V.tranco) / .24, pula = tz > 0 && tz < 1 ? Math.sin(tz * Math.PI) * 9 * V.forca : 0, L = Q.fs * 20, w = Q.fs * .94, B = (a, b, c, d) => DEI ? g.fillRect(Q.rx + b, a, d, c) : g.fillRect(a, Q.ry + b, c, d), T = DEI ? H + 120 : W + 120; g.imageSmoothingEnabled = false;
   g.fillStyle = 'rgba(10,2,14,.35)'; B(-60, -TB, T, TB * 2 + 9); g.fillStyle = NK; B(-60, -TB - 4, T, TB * 2 + 8); g.fillStyle = '#6a3420'; B(-60, -TB, T, TB * 2); g.fillStyle = '#ffd88a'; B(-60, -TB, T, 4); g.fillStyle = '#b5772a'; B(-60, -TB + 4, T, 3); B(-60, TB - 4, T, 4);
   const [x0, y0] = casaF(0), i0 = DEI ? y0 + Q.fs / 2 - L : x0 - Q.fs / 2; g.fillStyle = NK; B(i0 - 5, -w / 2 - 4, L + 10, w + 8); g.fillStyle = '#2a0f14'; B(i0 - 2, -w / 2 - 1, L + 4, w + 2);
   if (r) { const faixa = (a, b, c) => { a = clamp(a, 0, 20); b = clamp(b, 0, 20); if (b <= a) return; g.fillStyle = `rgba(${c},${.55 + .3 * Math.sin(t * 6)})`; B(DEI ? i0 + L - b * Q.fs : i0 + a * Q.fs, -w / 2 - 1, (b - a) * Q.fs, w + 2); }; faixa(V.eu - r.b - r.extra, V.eu, '255,70,60'); faixa(V.eu, V.eu + r.b, '90,230,110'); }
-  for (let i = 0; i < 20; i++) { const d = V.dono[i], [x, y] = casaF(i), q = t - V.pulo[i], k = q < .3 ? 1 + .5 * Math.sin(q / .3 * Math.PI) : 1, vai = VOA.some(v => v.sai && v.casa === i); if (d === 2 || vai) { g.fillStyle = '#12060a'; g.beginPath(); g.arc(x, y, w * .4, 0, TAU); g.fill(); continue; } const j = r && i >= V.eu - r.b - r.extra && i < V.eu + r.b, z = j ? Math.abs(Math.sin(t * 5 + i * .7)) * 4 : 0, e = w * k, S = sac * Math.sin(i * 2.1 + 1); g.drawImage(MINI_L[d], Math.round(x - e / 2 + (DEI ? z : S)), Math.round(y - e / 2 - (DEI ? S : z)), e, e); }
+  for (let i = 0; i < 20; i++) { const d = V.dono[i], [x, y] = casaF(i), q = t - V.pulo[i], k = q < .3 ? 1 + .5 * Math.sin(q / .3 * Math.PI) : 1, vazia = d === 2; if (vazia) { g.fillStyle = '#12060a'; g.beginPath(); g.arc(x, y, w * .4, 0, TAU); g.fill(); continue; } const j = r && i >= V.eu - r.b - r.extra && i < V.eu + r.b, z = (j ? Math.abs(Math.sin(t * 5 + i * .7)) * 4 : 0) + pula * (.6 + .4 * Math.sin(i * 2.7)), e = w * k * (j && bal ? 1.16 : 1), S = sac * (j ? 1 : .55) + (em && (em.meu ? i > 0 && i <= em.ate : i < 19 && i >= em.ate) ? (em.meu ? -1 : 1) * eq * Q.fs : 0); g.drawImage(MINI_L[d], Math.round(x - e / 2 + (DEI ? z : S)), Math.round(y - e / 2 - (DEI ? S : z)), e, e); }
   const n = V.dono.filter(q => q === 0).length, m = V.dono.filter(q => q === 1).length, k = 1 + .16 * Math.max(0, 1 - (t - Math.max(...V.pulo)) / .2);
   if (DEI) { letra('LEITÃO', Q.rx, 24, 27, '#ffc8bc'); texto(m, Q.rx, 58, 25, '#ff9a8a', { k }); texto(n, Q.rx, H - 60, 25, '#9aff8a', { k }); letra('VOCÊ', Q.rx, H - 24, 27, '#c8ffb8'); }
   else if (!leitao.dita) { const y = Q.ry + 46, L = V.letreiro ? () => { } : letra; /* o letreiro passa na mesma altura: os nomes dão lugar, os números ficam */ texto(n, 14, y, 24, '#9aff8a', { al: 'left' }); L('VOCÊ', 66, y, 27, '#c8ffb8', { al: 'left' }); texto(m, W - 14, y, 24, '#ff9a8a', { al: 'right' }); L('LEITÃO', W - 66, y, 27, '#ffc8bc', { al: 'right' }); }
@@ -7460,7 +7502,7 @@ const podeJogar = () => V.modo === 'jogada' || V.modo === 'decide';
 function poeMoeda(t) {
   if (!C.visivel) return; let ang = C.ang, gir = C.gir, e = esc(), f = C.tipo ? moedaQ : moedaD; if (C.solta) { const [x, y, z] = C.solta; f(x, y, z, ang, C.face, gir); return; }
   const naMao = Mao.segura === PECA, b = t - C.bamba, u = t - C.pul; if (naMao) { ang = clamp(PECA.iy * .75, -.9, .9); gir = PECA.a; } else if (!C.anim && b < 5) { const q = Math.exp(-b * .8) * .45; ang = Math.sin(t * 13 + b * b * .6) * q; gir = Math.sin(t * 9.2) * q * .3; } if (!naMao && Mao.sobre === PECA) ang += Math.sin(t * 6) * .1; if (u < .3) e *= 1 + .14 * Math.sin(u / .3 * Math.PI);
-  const z = C.z, p = Math.min(1, z / 260), [x, y] = naTela(), me = e * (1 + z * .0012); g.fillStyle = `rgba(6,2,12,${.5 - .26 * p})`; g.beginPath(); g.ellipse(Q.px + C.x + 5 + p * 24, Q.py + C.y + 9 + p * 30, TM * e * .48 * (1 - p * .35), TM * e * .47 * (1 - p * .35), 0, 0, TAU); g.fill(); if (podeJogar() && !naMao) halo(x, y, TM * e * .8, C.tipo ? '200,140,255' : '255,214,120', .22 + .1 * Math.sin(t * 4)); f(x, y, me, ang, C.face, gir);
+  const z = C.z + pulinho(), p = Math.min(1, z / 260), [x, y] = naTela(), me = e * (1 + z * .0012); g.fillStyle = `rgba(6,2,12,${.5 - .26 * p})`; g.beginPath(); g.ellipse(Q.px + C.x + 5 + p * 24, Q.py + C.y + 9 + p * 30, TM * e * .48 * (1 - p * .35), TM * e * .47 * (1 - p * .35), 0, 0, TAU); g.fill(); if (podeJogar() && !naMao) halo(x, y, TM * e * .8, C.tipo ? '200,140,255' : '255,214,120', .22 + .1 * Math.sin(t * 4)); f(x, y, me, ang, C.face, gir);
 }
 /* a moeda é uma peça, igual à da run: na mão pesa e balança; solta com força, voa */
 const PECA = Mao.peca({ r: 80, m: 1.7, solto: false, livre: podeJogar, pegou() { C.bamba = -9; toca('moeda_pega'); }, soltou(p, v, curto) { const m = TM * esc() * .5; C.x = clamp(p.x, m, W - m) - Q.px; C.y = clamp(p.y, m, H - m) - Q.py; C.z = 0; if (V.modo === 'decide' && curto) return assenta(); if (curto) joga({ v: 7 }); else if (v.v > 230) joga({ v: clamp(v.v / 110, 4, 18), vx: v.vx, vy: v.vy }); else assenta(); } });
@@ -7532,8 +7574,8 @@ const JOGO = {
     fundoVivo(t, dt); sala(t, dt); vapor(t, dt); if (V.cena === 'inicio') { borda(t); inicio(t); return; }
     prato(); mola(V, 'esc', V.escuro, dt, 6); if (V.esc > .01) { g.fillStyle = `rgba(10,2,14,${V.esc})`; if (DEI) g.fillRect(Q.rx, -60, W, H + 120); else g.fillRect(-60, Q.ry, W + 120, H); } borda(t); canto();
     const naMao = Mao.segura === PECA; passoMoeda(t); if (naMao) { const m = TM * esc() * .5; C.x = clamp(PECA.x, m, W - m) - Q.px; C.y = clamp(PECA.y, m, H - m) - Q.py; C.z = PECA.z * 1.8; } else { [PECA.x, PECA.y] = naTela(); PECA.z = PECA.vx = PECA.vy = PECA.vz = PECA.a = PECA.va = 0; PECA.r = TM * esc() * .5; }
-    lados_(t); cartaz_(t); guia(t); if (V.contrato) contrato_(t); else poeMoeda(t); jorro(t, dt);
-    for (let i = VOA.length - 1; i >= 0; i--) { const v = VOA[i], q = (t - v.t0) / v.T; if (q < 0) continue; if (q >= 1) { VOA.splice(i, 1); v.ok(); continue; } const x = lerp(v.de[0], v.pra[0], q), y = lerp(v.de[1], v.pra[1], q) - v.alto * 4 * q * (1 - q), w = Q.fs * 1.1, c = Math.max(.15, Math.abs(Math.cos(q * v.vr))); g.imageSmoothingEnabled = false; g.drawImage(MINI_L[v.tipo], x - w * c / 2, y - w / 2, w * c, w); }
+    lados_(t); cartaz_(t); guia(t); punhos(t); poeMoeda(t); contrato_(t); jorro(t, dt);
+    for (let i = VOA.length - 1; i >= 0; i--) { const v = VOA[i], q = (t - v.t0) / v.T; if (q < 0) continue; if (q >= 1) { VOA.splice(i, 1); v.ok(); continue; } const [x, y, cr] = v.cam ? v.cam(q) : [lerp(v.de[0], v.pra[0], q), lerp(v.de[1], v.pra[1], q) - v.alto * 4 * q * (1 - q), 1], w = Q.fs * 1.1 * cr, c = Math.max(.15, Math.abs(Math.cos(v.cam ? seg(q, .38, .62) * Math.PI : q * v.vr))); g.imageSmoothingEnabled = false; if (v.cam) { g.fillStyle = 'rgba(6,2,12,.4)'; g.beginPath(); g.ellipse(x + 5, y + 9, w * .46, w * .46, 0, 0, TAU); g.fill(); } g.drawImage(MINI_L[v.tipo2 != null && q > .5 ? v.tipo2 : v.tipo], x - w * c / 2, y - w / 2, w * c, w); }
     if (V.modo === 'jogada' && !Mao.segura && t - V.pediu > (s.rodada > 1 ? 5 : 1.2)) { const q = (t * .75) % 1.5, z = seg(q, .35, .7), [x, y] = naTela(); mao(x + 14, y + 18 - ease(z) * 120, q < 1 ? 1 : 1 - seg(q, 1, 1.25), q > .2 && q < .7); }
     estrondo(t); titulo(t); botoes(t); Numeros.desenha(dt); balao_();
   },
@@ -15023,7 +15065,7 @@ function chefeTeste(m){runTeste(m);run.escolherMesa(S.esc);vaiCena('duelo','ofer
 function dinheiroTeste(){if(!TESTE||!run||tela?.ocupada||run.e.mesa?.aberta)return SOM.nao();run.mover(run.e.saldo*9);S.saldo=null;S.mostra=run.e.saldo;tela?.atualiza?.(run.situacao());salva();SOM.moeda()}
 
 /* A versão que aparece na engrenagem. Suba o número e a data a cada atualização que vai pro ar: montar-site.js para se o jogo mudou e o número não. */
-const VERSAO=['1.22','29/12/2026'];
+const VERSAO=['1.23','29/12/2026'];
 
 /* Configurações: um ícone só, por cima de qualquer tela, com volume, sair da mesa e a opção de raspar com um clique. É HTML pra ficar acima das mesas e funcionar com teclado.
    OPC vale pra todas as telas: window.__opc = { vol, volMusica, volEfeitos: 0..1, umClique }. As mesas recebem a opção em ENTRADA.umClique(). */
