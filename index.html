@@ -14838,7 +14838,7 @@ function pintaChefe(G,n,a){G.setTransform(1,0,0,1,0,0);G.globalAlpha=1;G.clearRe
  for(let y=0;y<ALT_P;y++)for(let x=0;x<LADO_P;x++){const i=(y*LADO_P+x)*4;if(D[i+3]<110){D[i+3]=0;continue}let l=(D[i]*.42+D[i+1]*.42+D[i+2]*.16)/255;const u=(x-LADO_P/2)/40;l=l*1.12-Math.max(0,u*.17+(y/ALT_P-.55)*.12);const c=T[l<.17?0:l<.33?1:l<.54?2:l<.78?3:4];D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}
  G.putImageData(im,0,0)}
 /* base = borda de quem está na frente; k sobe e desce; sil = silhueta */
-function desenhaChefe(x,base,topo,t,dt){const a=CHF.a;if(!a||CHF.k<.01)return;passoC(a,dt);a.sacode&&(treme=Math.max(treme,a.sacode*.4));if(t-CHF.tq>.04){CHF.tq=t;pintaChefe(CHG,CHF.nome,a);if(CHF.sil>.02){CHG.globalCompositeOperation='source-atop';CHG.globalAlpha=CHF.sil;CHG.fillStyle='#170810';CHG.fillRect(0,0,LADO_P,ALT_P);CHG.globalAlpha=1;CHG.globalCompositeOperation='source-over'}}
+function desenhaChefe(x,base,topo,t,dt){const a=CHF.a;if(!a||CHF.k<.01)return;passoC(a,dt);a.sacode&&(treme=Math.max(treme,a.sacode*.4));if(t-CHF.tq>.04||t<CHF.tq/* outra tela, outro relógio: sem isto ele fica parado no último desenho, a sombra */){CHF.tq=t;pintaChefe(CHG,CHF.nome,a);if(CHF.sil>.02){CHG.globalCompositeOperation='source-atop';CHG.globalAlpha=CHF.sil;CHG.fillStyle='#170810';CHG.fillRect(0,0,LADO_P,ALT_P);CHG.globalAlpha=1;CHG.globalCompositeOperation='source-over'}}
  const e=CHF.e,w=LADO_P*e,h=ALT_P*e,y=base-h*CHF.k;g.save();g.beginPath();g.rect(-40,topo,W+80,base-topo);g.clip();g.imageSmoothingEnabled=false;g.drawImage(CHF.cv,x-w/2,y,w,h);g.restore();
  if(CHF.sil>.5){const p=.6+.4*Math.sin(t*2.6),ey=y+h*({caraoucoroa:.53,crash:.52}[CHF.nome]||.46);if(ey<base-8)for(const s of[-1,1]){g.globalAlpha=CHF.sil;halo(x+s*9*e,ey,30,'255,90,60',.6*p);g.fillStyle='#ff5a3a';g.fillRect(x+s*9*e-9,ey-3,18,6);g.fillStyle='#ffe0a0';g.fillRect(x+s*9*e-4,ey-1,8,3);g.globalAlpha=1}}}
 /* disco chapado de cartaz, atrás do chefe */
@@ -15502,7 +15502,7 @@ function chefeTeste(m){runTeste(m);run.escolherMesa(S.esc);vaiCena('duelo','ofer
 function dinheiroTeste(){if(!TESTE||!run||tela?.ocupada||run.e.mesa?.aberta)return SOM.nao();run.mover(run.e.saldo*9);S.saldo=null;S.mostra=run.e.saldo;tela?.atualiza?.(run.situacao());salva();SOM.moeda()}
 
 /* A versão que aparece na engrenagem. Suba o número e a data a cada atualização que vai pro ar: montar-site.js para se o jogo mudou e o número não. */
-const VERSAO=['1.40.1','30/12/2026'];
+const VERSAO=['1.40.2','30/12/2026'];
 
 /* Configurações: um ícone só, por cima de qualquer tela, com volume, sair da mesa e a opção de raspar com um clique. É HTML pra ficar acima das mesas e funcionar com teclado.
    OPC vale pra todas as telas: window.__opc = { vol, volMusica, volEfeitos: 0..1, umClique }. As mesas recebem a opção em ENTRADA.umClique(). */
