@@ -15275,6 +15275,8 @@ const VEU={a:0,t:-9,k:0};function veuInteiro(dt){const a=tela&&performance.now()
 function abreTela(nome,ent){fechaTela(true);aberta=nome;const el=document.createElement('div'),cv=document.createElement('canvas');el.className='aberta'+(DEI?' solta':'');cv.tabIndex=0;cv.setAttribute('role','application');cv.setAttribute('aria-label',nome);el.append(cv);palco.append(el);poe(el);try{tela=MesasRun[nome]({...ent,canvas:cv,/* a janela pode mudar com a mesa aberta (tela cheia, girar o celular) */get nu(){return nome!=='crash'&&nome!=='arvore'&&(DEI||mesaCel()||pacCel())},get limpo(){return!!ent.limpo||!!run&&(DEI||mesaCel()||pacCel())},get pe(){return nome==='crash'&&mesaCel()?Math.max(0,CEL.baixo-48):0},get saldoEm(){return DEI?undefined:saldoCel()},get veu(){return this.nu?poeVeu:null},get semMao(){return!!E.mao?.[nome]},mudo:()=>mudo,umClique:()=>OPC.umClique,semSom:true})}catch(e){console.error(e)}tela||={fecha(){}};tela._el=el;tela._cv=cv;el.style.transformOrigin='50% 58%';el.animate?.([{transform:'scale(.02,.7) translateY(-10px)'},{transform:'scale(1.02,1.02)',offset:.7},{transform:'scale(1)'}],{duration:calmo?1:360,easing:'cubic-bezier(.2,.8,.3,1)'});cv.focus({preventScroll:true})}
 function fechaTela(ja){if(!tela)return;const t=tela;tela=null;aberta='';try{t.fecha()}catch(e){console.error(e)}const el=t._el;el.style.pointerEvents='none';if(ja||!el.animate||calmo){el.remove();return}Sons.toca('desliza',{v:.7});el.animate([{transform:'scale(1)'},{transform:'scale(.02,.7)'}],{duration:210,easing:'ease-in',fill:'forwards'});setTimeout(()=>el.remove(),215)}
 addEventListener('resize',()=>tela?._el&&poe(tela._el));
+/* o iPhone aberto pelo ícone acerta a altura depois de abrir e nem sempre avisa: sem medir de novo, o desenho estica e o toque cai no botão de baixo */
+new ResizeObserver(()=>{if(Math.abs(cv.clientWidth*DP-cv.width)>1||Math.abs(cv.clientHeight*DP-cv.height)>1)dispatchEvent(new Event('resize'))}).observe(cv);
 function sairMesa(){if(!tela||tela.ocupada)return SOM.nao();if(aberta==='pacote'){salva();SOM.clique();fechaTela();return}if(S.cena!=='mesa')return;if(run.e.livre?run.e.mesa?.aberta:!run.podeSair())return SOM.nao();SOM.clique();tela._sai?.()}
 /* ---------- quem vem depois ---------- */
 /* recado bom, sem o som de erro */const diz_=s=>{AV.s=s;AV.t=agora};
@@ -15500,7 +15502,7 @@ function chefeTeste(m){runTeste(m);run.escolherMesa(S.esc);vaiCena('duelo','ofer
 function dinheiroTeste(){if(!TESTE||!run||tela?.ocupada||run.e.mesa?.aberta)return SOM.nao();run.mover(run.e.saldo*9);S.saldo=null;S.mostra=run.e.saldo;tela?.atualiza?.(run.situacao());salva();SOM.moeda()}
 
 /* A versão que aparece na engrenagem. Suba o número e a data a cada atualização que vai pro ar: montar-site.js para se o jogo mudou e o número não. */
-const VERSAO=['1.40','30/12/2026'];
+const VERSAO=['1.40.1','30/12/2026'];
 
 /* Configurações: um ícone só, por cima de qualquer tela, com volume, sair da mesa e a opção de raspar com um clique. É HTML pra ficar acima das mesas e funcionar com teclado.
    OPC vale pra todas as telas: window.__opc = { vol, volMusica, volEfeitos: 0..1, umClique }. As mesas recebem a opção em ENTRADA.umClique(). */
